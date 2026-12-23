@@ -1,0 +1,40 @@
+[project]
+name = "personal-kb"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.0.0",
+    "sentence-transformers>=6.0.0",
+    "FlagEmbedding>=1.2.10",
+    "chromadb>=0.5.0",
+    "httpx>=0.27.0",
+    "python-multipart>=0.0.9",
+    "pypdf>=5.0",
+    "python-docx>=1.1",
+    "torch==2.15.0",
+]
+
+# 应用项目，不需要把自身安装成包
+[tool.uv]
+package = false
+
+# 本项目只用 CPU 推理，固定从 PyTorch CPU 源取 wheel，避免拉取 CUDA 运行时
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

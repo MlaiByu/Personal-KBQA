@@ -1,0 +1,3611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问答台 · 个人知识库</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f8cff'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#edf1f7;--card:#fff;--line:#e4e9f2;--ink:#1f2a44;--muted:#7d8aa3;--soft:#9aa6bc;
+  --blue:#4f8cff;--blue-soft:#eef4ff;--mint:#34c3a2;--mint-soft:#eafaf4;
+  --peach:#e8973f;--peach-soft:#fff5e8;--violet:#7c6cf0;--violet-soft:#f3efff;
+  --danger:#d95c5c;--radius:20px;--shadow:0 6px 18px rgba(40,60,110,.05);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #9fc0ff;outline-offset:2px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#cfd9ea;border-radius:3px}
+::-webkit-scrollbar-track{background:transparent}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.app{height:100vh;padding:14px;display:grid;grid-template-columns:74px 258px minmax(0,1fr) 296px;gap:14px}
+.app.side-hidden{grid-template-columns:74px minmax(0,1fr) 296px}
+.app.side-hidden .side{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+.rail{display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:8px}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#4f8cff,#6a6cf6);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;box-shadow:0 8px 16px rgba(79,140,255,.3);margin-bottom:12px;user-select:none}
+.rail-btn{position:relative;width:42px;height:42px;border-radius:13px;border:0;background:transparent;color:#8a97b0;display:grid;place-items:center;transition:background .15s,color .15s}
+.rail-btn svg{width:20px;height:20px}
+.rail-btn:hover{background:#f3f6fb;color:var(--blue)}
+.rail-btn.on{background:var(--blue-soft);color:var(--blue)}
+.rail-btn.bottom{margin-top:auto;background:#f4f6fb;font-size:11px;color:#5f6d88;font-weight:600}
+.rail-badge{position:absolute;top:4px;right:4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:var(--danger);color:#fff;font-size:8px;font-weight:700;display:grid;place-items:center;line-height:1}
+
+.side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.side-card{padding:16px;display:flex;flex-direction:column;min-height:0}
+.docs-card{flex:1}
+.side h2{margin:2px 6px 2px;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.side .sub{margin:0 6px 16px;font-size:9.5px;color:var(--soft)}
+.history-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px;padding-bottom:8px;border-bottom:1px solid #eef1f7}
+.history-toolbar button{border:1px solid #cfe0fb;background:#f2f7ff;color:#3d78e8;border-radius:8px;padding:5px 10px;font-size:9.5px}
+.history-toolbar button:hover{background:#e9f1ff}
+.history-toolbar span{font-size:9px;color:var(--soft)}
+.history-panel{flex:1;min-height:0}
+.history-panel .kicker{font-size:8px;letter-spacing:.2em;color:var(--soft);margin:0 6px 4px}
+.history-panel .sub{margin:0 6px 0}
+.history-panel .history-toolbar{margin:12px 6px 8px}
+.history-panel .history-list{flex:1;min-height:0;max-height:none;overflow-y:auto;padding:0 2px 4px}
+.history-panel .history-empty{padding:18px 8px}
+.history-panel .history-del{opacity:.45}
+.history-panel .history-item:hover .history-del{opacity:1}
+.history-search{margin:10px 6px 0}
+.history-search input{width:100%;height:30px;border:1px solid #e2e8f4;border-radius:9px;padding:0 9px;font-size:10px;outline:none;background:#fff}
+.history-search input:focus{border-color:#9fc0ff;box-shadow:0 0 0 3px rgba(79,140,255,.1)}
+.history-rename{width:22px;height:22px;border:0;background:transparent;color:#b6c0d2;font-size:11px;line-height:1;border-radius:6px;margin-right:2px;opacity:0;cursor:pointer;flex:none}
+.history-item:hover .history-rename{opacity:1}
+.history-rename:hover{background:#eef4ff;color:#3d78e8}
+.history-panel .history-rename{opacity:.45}
+.history-panel .history-item:hover .history-rename{opacity:1}
+.history-rename-input{width:100%;height:24px;border:1px solid #9fc0ff;border-radius:6px;padding:0 6px;font-size:10.5px;font-weight:600;outline:none;background:#fff;color:var(--ink)}
+.history-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto}
+.history-item{position:relative;display:flex;align-items:center;border-radius:10px;border:1px solid transparent}
+.history-item:hover{background:#f7faff;border-color:#e9eef8}
+.history-item.on{background:#f1f6ff;border-color:#dbe8ff}
+.history-open{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:7px 8px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.history-title{font-size:10.5px;font-weight:600;color:#3f4b63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-meta{font-size:8.5px;color:var(--soft)}
+.history-del{width:22px;height:22px;border:0;background:transparent;color:#b6c0d2;font-size:13px;line-height:1;border-radius:6px;margin-right:4px;opacity:0;cursor:pointer}
+.history-item:hover .history-del{opacity:1}
+.history-del:hover{background:#fff0f0;color:var(--danger)}
+.pending-panel{flex:1;min-height:0}
+.pending-panel .sub{margin-bottom:12px}
+.pending-list{list-style:none;margin:0;padding:0 2px 4px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;flex:1}
+.pending-empty{padding:18px 8px;font-size:9.5px;color:var(--soft);text-align:center;border:1px dashed #dfe6f2;border-radius:10px;background:#fafcff;line-height:1.7}
+.pending-item{border:1px solid #e9eef8;background:#fafcff;border-radius:12px;padding:10px}
+.pending-top{display:flex;align-items:flex-start;gap:6px}
+.pending-q{font-size:11px;font-weight:600;line-height:1.5;color:#3f4b63;word-break:break-word;flex:1;min-width:0}
+.pending-reason{flex:none;font-size:8px;color:#c05252;background:#fff5f5;border:1px solid #f3d2d2;border-radius:20px;padding:1px 6px;white-space:nowrap}
+.pending-meta{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:8.5px;color:var(--soft)}
+.pending-acts{display:flex;gap:6px;margin-top:8px}
+.pending-act{height:24px;padding:0 8px;border-radius:7px;border:1px solid #e2e8f4;background:#fff;color:#6b7890;font-size:9px}
+.pending-act:hover{border-color:#c9d9f8;color:#3d78e8;background:#f8faff}
+.pending-act[data-pending-action="ignore"]:hover{border-color:#f3d2d2;color:#c05252;background:#fff5f5}
+.history-empty{padding:10px 8px;font-size:9.5px;color:var(--soft)}
+.docs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;overflow-y:auto;min-height:0;flex:1}
+.doc{position:relative;display:grid;grid-template-columns:9px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 26px 10px 10px;border-radius:13px;border:1px solid transparent;cursor:pointer}
+.module-head{display:flex;justify-content:space-between;align-items:center;padding:9px 8px 3px;font-size:9px;color:var(--soft);letter-spacing:.06em;list-style:none}
+.module-head:first-child{padding-top:2px}
+.module-head em{font-style:normal;background:#f3f6fb;border-radius:20px;padding:1px 6px;font-size:8px;color:#8a97b0}
+.doc::before{content:"";grid-column:1;grid-row:1/3;width:9px;height:9px;border-radius:3px;background:var(--blue);flex:none}
+.doc:nth-child(2n)::before{background:var(--mint)}
+.doc:hover{background:#f8faff}
+.doc.on{background:var(--blue-soft);border-color:#e2ecff}
+.doc-title{grid-column:2;grid-row:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;font-weight:600;line-height:1.35;word-break:break-word}
+.doc-meta{grid-column:2;grid-row:2;display:block;font-size:9px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-del{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:20px;height:20px;border:0;border-radius:6px;background:#fff;color:#c0c8d8;opacity:0;pointer-events:none;transition:.15s;font-size:13px;line-height:1;display:grid;place-items:center;padding:0}
+.doc:hover .doc-del,.doc-del:focus-visible{opacity:1;pointer-events:auto}
+.doc-del:hover{color:var(--danger);background:#fff0f0}
+.side-foot{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:7px}
+.btn-block{height:36px;border-radius:11px;border:1px solid #dfe6f2;background:#fff;font-size:11px;color:#5f6d88;transition:background .15s,border-color .15s}
+.btn-block:hover{background:#f8faff;border-color:#cfdcf2}
+.btn-block.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 16px rgba(79,140,255,.24)}
+.btn-block.primary:hover{background:#3f7ff2}
+.btn-block:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.upload-label{display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.btn-block.is-disabled{opacity:.55;cursor:not-allowed;box-shadow:none;pointer-events:none}
+.ingest-note{font-size:9px;line-height:1.6;color:var(--soft);margin:2px 2px 0;max-height:56px;overflow:auto;white-space:pre-wrap}
+.ingest-note.error{color:var(--danger)}
+
+.main{padding:20px 22px 16px;display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;flex:none}
+.top h1{margin:0;font-size:21px;letter-spacing:-.01em;font-weight:650}
+.top p{margin:3px 0 0;font-size:10px;color:var(--soft)}
+.status{margin-left:auto;display:flex;align-items:center;gap:6px;background:#f2fbf7;color:#2c8b69;border:1px solid #d9f2e8;border-radius:20px;padding:5px 10px;font-size:9.5px;white-space:nowrap}
+.status .dot{width:6px;height:6px;border-radius:50%;background:#c0c8d8;display:block}
+.status .dot.ok{background:#2fbd8b;box-shadow:0 0 0 3px rgba(47,189,139,.13)}
+.status .dot.off{background:#e8973f;box-shadow:0 0 0 3px rgba(232,151,63,.13)}
+.status .sep{width:1px;height:11px;background:#d9e6e0}
+.status button{border:0;background:none;color:#7d9b8e;font-size:9.5px;padding:0 0 0 3px}
+.status button:hover{color:#2c8b69}
+.status.warn{background:#fff8ed;color:#9a6a1f;border-color:#ffe6c2}
+.status.warn .dot{background:#e8973f;box-shadow:0 0 0 3px rgba(232,151,63,.13)}
+.status.warn .sep{background:#f0dfc8}
+.status.warn button{color:#b08a52}
+.chat{flex:1;min-height:0;overflow-y:auto;padding:8px 2px 0;scroll-behavior:smooth}
+.thread{display:flex;flex-direction:column;gap:14px;padding:12px 4px 8px;min-height:100%}
+
+.welcome{max-width:460px;margin:auto;text-align:center;padding:24px 18px}
+.welcome-badge{display:inline-block;font-size:8.5px;letter-spacing:.2em;color:#6f8dc7;background:var(--blue-soft);border:1px solid #dfeaff;border-radius:20px;padding:3px 9px;margin-bottom:12px}
+.welcome h2{font-size:24px;margin:0 0 8px;letter-spacing:-.02em;font-weight:650}
+.welcome p{color:var(--muted);font-size:11.5px;line-height:1.8;margin:0}
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:6px;margin:16px auto 0;padding:0;list-style:none;text-align:left;max-width:360px}
+.steps li{display:flex;gap:8px;align-items:flex-start;background:#f8faff;border:1px solid #e9eef8;border-radius:10px;padding:8px 10px;font-size:10.5px;color:#6b7890;line-height:1.6}
+.steps li::before{counter-increment:step;content:counter(step);width:16px;height:16px;border-radius:5px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:8px;font-weight:700;flex:none;margin-top:1px}
+
+.question{display:flex;justify-content:flex-end;flex:none}
+.q-text{background:var(--blue);color:#fff;padding:10px 15px;border-radius:16px 16px 5px 16px;font-size:13px;max-width:78%;box-shadow:0 8px 18px rgba(79,140,255,.2);white-space:pre-wrap;word-break:break-word;line-height:1.6}
+.answer{background:#f8faff;border:1px solid #e9eef8;border-radius:18px;padding:14px 17px;max-width:94%;flex:none}
+.answer-body{font-size:13px;line-height:1.85;color:#3c4a66;word-break:break-word}
+.answer-body p{margin:0 0 8px}
+.answer-body p:last-child{margin-bottom:0}
+.answer-body h2,.answer-body h3,.answer-body h4{margin:12px 0 6px;font-size:13px;color:var(--ink)}
+.answer-body ul,.answer-body ol{margin:6px 0 8px;padding-left:20px}
+.answer-body li{margin:3px 0}
+.answer-body strong{color:var(--ink)}
+.answer-body pre{background:#111827;color:#e5e7eb;padding:10px 12px;border-radius:10px;overflow:auto;font-size:11px;line-height:1.6;margin:8px 0}
+.answer-body code{font-family:"Cascadia Code",Consolas,monospace;font-size:.92em;background:#e9eef8;padding:1px 4px;border-radius:4px}
+.answer-body pre code{background:none;padding:0;color:inherit}
+.answer-body.streaming::after{content:"▍";color:var(--blue);animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.thinking{color:var(--muted);font-size:12px}
+.rewrite-note{font-size:9.5px;color:var(--soft);margin:6px 0 0;line-height:1.6}
+.answer-actions{margin-top:10px;padding-top:9px;border-top:1px solid #e9eef8;display:flex;flex-direction:column;gap:6px}
+.answer-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.answer-act{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:8px;border:1px solid #e2e8f4;background:#fff;color:#6b7890;font-size:10px;line-height:1}
+.answer-act svg{width:13px;height:13px;flex:none}
+.answer-act:hover{border-color:#c9d9f8;color:#3d78e8;background:#f8faff}
+.answer-act.on[data-feedback="up"]{color:#1f9c78;border-color:#bfe9dc;background:#eafaf4}
+.answer-act.on[data-feedback="down"]{color:#c05252;border-color:#f3d2d2;background:#fff5f5}
+.answer-act-note{margin-left:auto;max-width:210px;font-size:9px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feedback-reasons{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.feedback-reasons>span{font-size:9px;color:var(--soft)}
+.reason-chip{height:22px;padding:0 8px;border-radius:20px;border:1px solid #e2e8f4;background:#fff;color:#6b7890;font-size:9px}
+.reason-chip:hover{border-color:#c9d9f8;color:#3d78e8}
+.reason-chip.on{color:#c05252;border-color:#f3d2d2;background:#fff5f5}
+.correction-prompt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:9px;color:#b08a52;background:#fff8ed;border:1px solid #ffe6c2;border-radius:9px;padding:6px 8px;line-height:1.5}
+.correction-prompt button{margin-left:auto;flex:none}
+.suggestions{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.suggestions>span{font-size:9px;color:var(--soft)}
+.suggestion-chip{min-height:24px;padding:3px 9px;border-radius:16px;border:1px solid #dbe8ff;background:#fff;color:#3d78e8;font-size:9.5px;text-align:left;line-height:1.4}
+.suggestion-chip:hover{background:#eef4ff;border-color:#c9d9f8}
+.data-flow{margin-top:8px;font-size:9px;color:var(--soft);line-height:1.6}
+.near-misses{margin-top:10px;border-top:1px dashed #e9eef8;padding-top:9px;display:flex;flex-direction:column;gap:6px}
+.near-misses h3{font-size:9px;color:#b08a52;margin:0;font-weight:500;letter-spacing:.04em}
+.near-misses .source{background:#fffdf8;border-color:#f6e7cf}
+.no-result-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.no-result-acts button{height:26px;padding:0 10px;border-radius:8px;border:1px solid #e2e8f4;background:#fff;color:#6b7890;font-size:9.5px}
+.no-result-acts button:hover{border-color:#c9d9f8;color:#3d78e8;background:#f8faff}
+
+.cite{display:inline-grid;place-items:center;min-width:15px;height:15px;border:0;border-radius:4px;background:#e7efff;color:#3d78e8;font-size:8px;font-weight:700;padding:0 3px;vertical-align:1px;cursor:pointer;margin:0 1px;line-height:1}
+.cite:hover{background:#d7e5ff}
+
+.sources{margin-top:12px;border-top:1px solid #e9eef8;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.sources h3{font-size:9px;color:var(--soft);margin:0 0 2px;font-weight:500;letter-spacing:.08em}
+.source{border:1px solid #e9eef8;background:#fff;border-radius:10px;padding:7px 10px;font-size:10px}
+.source summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:#5f6d88;min-width:0}
+.source summary::-webkit-details-marker{display:none}
+.source-no{width:16px;height:16px;border-radius:4px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:8px;font-weight:700;flex:none}
+.source-title{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.source-meta{margin-left:auto;font-size:8.5px;color:var(--soft);white-space:nowrap}
+.source-text{margin:7px 0 0;padding-top:7px;border-top:1px dashed #e9eef8;font-size:10px;line-height:1.7;color:#6b7890;white-space:pre-wrap;word-break:break-word}
+.source.is-open{border-color:#d7e5ff;box-shadow:0 4px 10px rgba(79,140,255,.06)}
+
+.result-text{font-size:11px;line-height:1.7;color:#6b7890;word-break:break-word}
+.result-text p{margin:0 0 6px}
+.result-text p:last-child{margin-bottom:0}
+.result-text h2,.result-text h3,.result-text h4{margin:7px 0 4px;font-size:11px;color:#5f6d88}
+.result-text ul,.result-text ol{margin:4px 0 6px;padding-left:18px}
+.result-text li{margin:2px 0}
+.result-text code{font-family:"Cascadia Code",Consolas,monospace;font-size:10px;background:#eef2f9;padding:1px 3px;border-radius:3px}
+.result-text pre{background:#111827;color:#e5e7eb;padding:8px 10px;border-radius:8px;overflow:auto;font-size:10px;margin:5px 0}
+.result-text pre code{background:none;padding:0;color:inherit}
+pre.mermaid{background:#f8faff;border:1px solid #e9eef8;color:#6b7890;padding:12px;border-radius:10px;overflow:auto;font-family:"Cascadia Code",Consolas,monospace;font-size:11px;line-height:1.6;margin:8px 0;white-space:pre}
+.mermaid-figure{margin:10px 0;padding:12px;background:#fff;border:1px solid #e9eef8;border-radius:12px;overflow-x:auto;text-align:center}
+.mermaid-figure svg{max-width:100%;height:auto}
+pre.mermaid.mermaid-error{background:#fff8ed;border-color:#ffe6c2;color:#9a6a1f}
+.mermaid-error-note{margin:4px 0 8px;font-size:10px;color:var(--soft)}
+.notice{background:#fff8ed;border:1px solid #ffe6c2;color:#9a6a1f;border-radius:12px;padding:10px 13px;font-size:11px;line-height:1.7;flex:none}
+
+.composer{flex:none;margin-top:10px;border:1px solid #e2e8f4;border-radius:16px;padding:8px 10px 6px;background:#fff}
+.composer-inner{display:flex;flex-direction:column;gap:4px}
+.composer-scope{display:flex;align-items:center;gap:6px;padding:0 2px 2px;min-width:0}
+.composer-scope label{font-size:9px;color:var(--soft);flex:none}
+.composer-scope select{height:25px;max-width:230px;min-width:0;border:1px solid #e2e8f4;border-radius:8px;padding:0 6px;font-size:9.5px;background:#f8faff;color:#4a5873;outline:none}
+.composer-scope select:focus{border-color:#9fc0ff;box-shadow:0 0 0 3px rgba(79,140,255,.1)}
+.scope-hint{font-size:8.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+.input-row textarea{flex:1;border:0;background:transparent;outline:none;resize:none;font-size:13px;line-height:1.6;padding:5px 3px;min-height:30px;max-height:168px}
+.input-row textarea::placeholder{color:#aab4c6}
+.btn-send{height:34px;min-width:58px;padding:0 13px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-size:11px;font-weight:500;box-shadow:0 6px 14px rgba(79,140,255,.22);flex:none}
+.btn-send:disabled{background:#c9d7f5;box-shadow:none;cursor:not-allowed}
+.btn-stop{height:34px;padding:0 12px;border-radius:10px;border:1px solid #f0c9c9;background:#fff5f5;color:#c05252;font-size:11px;flex:none}
+.composer-note{font-size:8.5px;color:var(--soft);margin:2px 0 0 3px}
+
+.right{display:flex;flex-direction:column;gap:12px;min-height:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.stat{border-radius:16px;padding:11px 12px;border:1px solid transparent;min-width:0}
+.s1{background:var(--blue-soft);border-color:#e0eaff}
+.s2{background:var(--mint-soft);border-color:#d9f4ea}
+.s3{background:var(--peach-soft);border-color:#ffedd6}
+.s4{background:var(--violet-soft);border-color:#e9e2ff}
+.stat .k{font-size:9px;color:#7d8aa3}
+.stat .v{font-size:21px;font-weight:700;margin-top:3px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .v.text{font-size:12px;line-height:1.3;letter-spacing:0;max-width:100px}
+.stat .m{font-size:8px;color:#93a0b8;margin-top:2px;letter-spacing:.06em}
+.s1 .v{color:#3d78e8}
+.s2 .v{color:#1f9c78}
+.s3 .v{color:#d8842a}
+.s4 .v{color:#7257d6}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 14px;flex:none;box-shadow:var(--shadow);min-height:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.panel-head h3{margin:0;font-size:11px;font-weight:600}
+.panel-head span{font-size:8.5px;color:var(--soft);letter-spacing:.04em;white-space:nowrap}
+.model-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.model-url{font-size:8.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 9px}
+.panel .btn-block{height:32px;font-size:10px}
+.latency{display:flex;align-items:baseline;gap:3px;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.latency small{font-size:10px;color:var(--soft);font-weight:400}
+.bars{display:flex;align-items:flex-end;gap:5px;height:30px;margin-top:8px}
+.bars i{flex:1;background:#dbe7fb;border-radius:3px;display:block}
+.bars i:nth-child(1){height:40%}
+.bars i:nth-child(2){height:65%}
+.bars i:nth-child(3){height:52%}
+.bars i:nth-child(4){height:100%;background:var(--blue)}
+.bars i:nth-child(5){height:58%}
+.sources-panel{flex:1;min-height:110px;display:flex;flex-direction:column}
+.source-summary{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}
+.summary-item{display:flex;gap:7px;align-items:center;font-size:9.5px;color:#6b7890;min-width:0}
+.summary-item b{width:15px;height:15px;border-radius:4px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:7.5px;flex:none}
+.summary-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{font-size:9.5px;color:var(--soft);margin:2px 0}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.checks li{display:flex;align-items:center;gap:7px;font-size:9.5px;color:#7d8aa3}
+.checks li i{width:6px;height:6px;border-radius:50%;background:#c9d2e2;flex:none;display:block}
+.checks li.ok i{background:#2fbd8b;box-shadow:0 0 0 3px rgba(47,189,139,.12)}
+.checks li.off i{background:#e8973f;box-shadow:0 0 0 3px rgba(232,151,63,.12)}
+.checks li .chk-name{margin-left:auto;max-width:158px;font-size:8.5px;color:#9aa6bc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(16,24,40,.42);backdrop-filter:blur(4px)}
+.modal-card{position:relative;width:min(720px,100%);max-height:calc(100vh - 48px);overflow:auto;background:#fff;border-radius:22px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(20,40,90,.3);padding:22px 24px 20px}
+.modal-head{display:flex;gap:16px;align-items:flex-start}
+.modal-head .kicker{font-size:9px;letter-spacing:.24em;color:var(--soft);margin:0 0 5px}
+.modal-head h2{font-size:20px;margin:0;letter-spacing:-.01em}
+.modal-head p{font-size:10.5px;color:var(--muted);line-height:1.7;margin:5px 0 0}
+.modal-close{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--soft);font-size:16px;line-height:1;flex:none;padding:0}
+.modal-close:hover{background:#f5f8fd;color:var(--ink)}
+.presets{display:flex;gap:6px;align-items:center;margin:16px 0 12px;flex-wrap:wrap}
+.presets>span{font-size:9px;color:var(--soft);margin-right:2px}
+.presets button{border:1px solid #e2e8f4;background:#f8faff;color:#5f6d88;border-radius:8px;padding:4px 9px;font-size:9.5px}
+.presets button:hover{border-color:#c9d9f8;color:#3d78e8}
+#settings-form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:10px;color:#6b7890;grid-column:span 3;min-width:0}
+.field.full{grid-column:1/-1}
+.field.third{grid-column:span 2}
+.field>span{font-size:9.5px;color:#7d8aa3;font-weight:500}
+.field input{border:1px solid #e2e8f4;border-radius:9px;height:34px;padding:0 10px;font-size:11.5px;outline:none;background:#fff;width:100%;min-width:0}
+.field input:focus{border-color:#9fc0ff;box-shadow:0 0 0 3px rgba(79,140,255,.1)}
+.field em{font-style:normal;font-size:8.5px;color:var(--soft);line-height:1.5}
+.key-row,.model-row{display:flex;gap:6px}
+.key-row input,.model-row input{flex:1;min-width:0}
+.key-row button,.model-row button{flex:none;height:34px;border:1px solid #e2e8f4;background:#f8faff;border-radius:9px;padding:0 9px;font-size:9.5px;color:#5f6d88}
+.key-row button:hover,.model-row button:hover{border-color:#c9d9f8;color:#3d78e8}
+.model-input-wrap{position:relative;flex:1;min-width:0;display:flex}
+.model-input-wrap input{flex:1;min-width:0}
+.model-menu{position:fixed;z-index:80;background:#fff;border:1px solid #dce5f4;border-radius:10px;box-shadow:0 14px 30px rgba(30,50,90,.16);max-height:210px;overflow-y:auto;padding:4px}
+.model-option{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;border-radius:7px;font-size:10.5px;color:#4a5873;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Cascadia Code",Consolas,monospace}
+.model-option:hover,.model-option.active{background:#eef4ff;color:#3d78e8}
+.model-empty{padding:9px;font-size:9.5px;color:var(--soft);text-align:center}
+.range-row{display:flex;align-items:center;gap:10px;height:34px}
+.range-row input{flex:1;height:auto;padding:0;border:0;accent-color:var(--blue);box-shadow:none}
+.range-row b{font-size:11px;color:#3d78e8;min-width:28px;text-align:right}
+.test-row{grid-column:1/-1;display:flex;align-items:center;gap:10px;border-top:1px solid #eef1f7;padding-top:10px;margin-top:2px}
+.test-row button{height:32px;border:1px solid #cfe0fb;background:#f2f7ff;color:#3d78e8;border-radius:9px;padding:0 12px;font-size:10px;flex:none}
+#test-result{font-size:9.5px;color:var(--soft);line-height:1.6}
+#test-result.ok{color:#1f9c78}
+#test-result.err{color:#c05252}
+.modal-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+.modal-actions button{height:34px;padding:0 16px;border-radius:9px;border:1px solid #e2e8f4;background:#fff;font-size:10.5px}
+.modal-actions button.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 18px rgba(79,140,255,.25)}
+.modal-actions button.ghost{margin-right:auto;color:#8a97b0;border-color:transparent;background:transparent}
+.modal-actions button.ghost:hover{background:#f5f8fd;color:#5f6d88}
+.modal-actions button.danger{color:var(--danger);border-color:#f3d2d2;background:#fff7f7}
+.modal-actions button.danger:hover{background:#fff0f0}
+.modal-actions button:disabled,.test-row button:disabled{opacity:.6;cursor:wait}
+body.modal-open{overflow:hidden}
+.form-card{width:min(620px,100%)}
+.form-stack{display:flex;flex-direction:column;gap:11px;margin-top:16px}
+.form-stack .field{grid-column:auto}
+.form-stack input,.form-stack textarea{border:1px solid #e2e8f4;border-radius:9px;padding:8px 10px;font-size:11.5px;outline:none;background:#fff;width:100%;min-width:0;resize:vertical;line-height:1.65}
+.form-stack textarea{min-height:60px}
+.form-stack input:focus,.form-stack textarea:focus{border-color:#9fc0ff;box-shadow:0 0 0 3px rgba(79,140,255,.1)}
+.form-actions{align-items:center;margin-top:14px}
+.form-status{font-size:9.5px;color:var(--soft);margin-right:auto;line-height:1.5}
+.form-status.err{color:#c05252}
+.form-status.ok{color:#1f9c78}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:120;background:#1f2a44;color:#fff;border-radius:12px;padding:10px 16px;font-size:11px;box-shadow:0 12px 30px rgba(20,40,90,.28);max-width:min(520px,calc(100vw - 40px));line-height:1.6}
+.upload-progress{height:4px;border-radius:3px;background:#e8eef8;overflow:hidden;margin:2px 0 0}
+.upload-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f8cff,#34c3a2);transition:width .2s}
+.drop-overlay{position:fixed;inset:0;z-index:110;display:grid;place-items:center;background:rgba(79,140,255,.12);backdrop-filter:blur(3px);pointer-events:none}
+.drop-box{border:2px dashed #7fa8ff;border-radius:22px;background:rgba(255,255,255,.92);padding:28px 42px;text-align:center;color:#3d78e8;font-size:15px;font-weight:600;box-shadow:0 18px 40px rgba(40,70,140,.16)}
+.drop-box small{display:block;margin-top:6px;font-size:10px;font-weight:400;color:var(--muted)}
+
+.shelf-card{width:min(620px,100%)}
+.shelf-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;margin-top:16px;padding-right:2px}
+.shelf-module{display:flex;flex-direction:column;gap:8px}
+.shelf-module-head{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 0;font-size:9px;color:var(--soft);letter-spacing:.06em}
+.shelf-module-head em{font-style:normal;font-size:8px;background:#f3f6fb;border-radius:20px;padding:1px 6px}
+.shelf-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid #e9eef8;background:#f8faff;border-radius:12px;padding:11px 12px;cursor:pointer}
+.shelf-item:hover{border-color:#cfe0fb;background:#f2f7ff}
+.shelf-dot{width:9px;height:9px;border-radius:3px;background:var(--blue);flex:none}
+.shelf-item:nth-child(2n) .shelf-dot{background:var(--mint)}
+.shelf-main{min-width:0;flex:1;display:flex;flex-direction:column}
+.shelf-main b{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf-main small{font-size:9px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf-arrow{color:#c0c8d8;font-size:14px;flex:none}
+.shelf-empty{padding:28px 12px;text-align:center;font-size:10.5px;color:var(--soft);border:1px dashed #dfe6f2;border-radius:12px;background:#fafcff}
+.shelf-actions{display:flex;align-items:center;gap:8px;margin-top:14px;border-top:1px solid #eef1f7;padding-top:12px}
+.shelf-actions button,.shelf-upload{height:32px;border:1px solid #cfe0fb;background:#f2f7ff;color:#3d78e8;border-radius:9px;padding:0 12px;font-size:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.shelf-actions button:hover,.shelf-upload:hover{background:#e9f1ff}
+.shelf-actions span{margin-left:auto;font-size:9px;color:var(--soft)}
+
+.doc-card{width:min(820px,100%)}
+.doc-module-row{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;background:#f8faff;border:1px solid #e9eef8;border-radius:10px}
+.doc-module-row>span{font-size:9px;color:var(--soft);flex:none}
+.doc-module-row select{height:30px;border:1px solid #dfe6f2;border-radius:8px;padding:0 8px;font-size:10.5px;background:#fff;color:#4a5873;outline:none;min-width:150px}
+.doc-module-row select:focus{border-color:#9fc0ff;box-shadow:0 0 0 3px rgba(79,140,255,.1)}
+.doc-module-row button{height:30px;border:1px solid #cfe0fb;background:#f2f7ff;color:#3d78e8;border-radius:8px;padding:0 10px;font-size:9.5px}
+.doc-module-row button:disabled{opacity:.55;cursor:not-allowed}
+.doc-module-row em{font-style:normal;font-size:9px;color:var(--soft);margin-left:auto;text-align:right}
+.doc-module-row em.ok{color:#1f9c78}
+.doc-module-row em.err{color:#c05252}
+.doc-preview{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding-right:2px}
+.chunk{border:1px solid #e9eef8;border-radius:12px;padding:10px 12px;background:#f8faff}
+.chunk-head{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:9px;color:var(--soft);min-width:0}
+.chunk-head span{background:var(--blue-soft);color:var(--blue);border-radius:4px;padding:1px 6px;font-weight:600;flex:none}
+.chunk-head em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-actions{margin-top:12px;border-top:1px solid #eef1f7;padding-top:10px}
+.confirm-card{width:min(460px,100%);padding:22px 24px 18px}
+.confirm-card .modal-head p{margin-top:6px}
+.confirm-doc{display:flex;flex-direction:column;gap:2px;margin-top:14px;padding:10px 12px;background:#fff8f8;border:1px solid #f6dada;border-radius:10px;min-width:0}
+.confirm-doc b{font-size:11.5px;font-weight:600;color:#a94444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.confirm-doc small{font-size:9px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.confirm-actions{margin-top:16px;padding-top:0;border-top:0}
+.modal-actions button.danger-solid{background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:0 8px 18px rgba(217,92,92,.24)}
+.modal-actions button.danger-solid:hover{background:#c84c4c;border-color:#c84c4c}
+.modal-actions button.danger-solid:disabled{opacity:.6;cursor:wait;box-shadow:none}
+
+@media(max-width:1240px){
+  .app{grid-template-columns:70px 240px minmax(0,1fr)}
+  .app.side-hidden{grid-template-columns:70px minmax(0,1fr)}
+  .right{display:none}
+}
+@media(max-width:860px){
+  .app{grid-template-columns:64px minmax(0,1fr);padding:10px;gap:10px}
+  .app.side-hidden{grid-template-columns:64px minmax(0,1fr)}
+  .side{display:none}
+  .side.mobile-open{display:flex;position:fixed;left:84px;top:10px;bottom:10px;width:min(300px,calc(100vw - 94px));z-index:60}
+  .main{padding:16px 14px 12px}
+  .welcome h2{font-size:21px}
+}
+
+</style>
+</head>
+<body>
+<div class="app side-hidden" id="app">
+  <aside class="rail card" aria-label="快捷导航">
+    <div class="logo" aria-hidden="true">K</div>
+    <button type="button" class="rail-btn on" id="rail-chat" title="问答" aria-label="问答">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3-.5L4 21l1.3-4.2A8.4 8.4 0 1 1 21 11.5z"/></svg>
+    </button>
+    <button type="button" class="rail-btn" id="rail-docs" title="资料架" aria-label="资料架">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
+    </button>
+    <button type="button" class="rail-btn" id="rail-history" title="对话历史" aria-label="对话历史">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <button type="button" class="rail-btn" id="rail-pending" title="待改进" aria-label="待改进">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 9v4"/><path d="M12 16.5v.01"/></svg>
+      <span class="rail-badge" id="pending-badge" hidden></span>
+    </button>
+    <button type="button" class="rail-btn" id="settings-btn" title="模型配置" aria-label="模型配置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    </button>
+    <button type="button" class="rail-btn bottom" id="rail-user" title="模型配置" aria-label="模型配置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+    </button>
+  </aside>
+
+  <aside class="side">
+    <section class="side-card card docs-card" id="docs-panel" hidden>
+      <h2>资料架</h2>
+      <p class="sub">本地索引 · <span id="doc-count">读取中</span></p>
+      <ul class="docs" id="doc-list">
+        <li class="doc"><span class="doc-title">正在读取资料…</span><span class="doc-meta">请稍候</span></li>
+      </ul>
+      <div class="side-foot">
+        <label class="btn-block primary upload-label" for="file-input" id="upload-btn" role="button" tabindex="0">上传资料</label>
+        <button type="button" class="btn-block" id="reindex-btn">重建索引</button>
+        <input type="file" id="file-input" accept=".md,.markdown,.txt,.pdf,.docx" multiple hidden>
+        <div class="upload-progress" id="upload-progress" hidden><i id="upload-progress-bar"></i></div>
+        <p class="ingest-note" id="ingest-note" role="status"></p>
+      </div>
+    </section>
+    <section class="side-card card history-panel" id="history-panel" hidden>
+      <p class="kicker">CONVERSATION HISTORY</p>
+      <h2>对话历史</h2>
+      <p class="sub">点一条恢复整段问答，也可以新建、重命名或删除。</p>
+      <div class="history-search">
+        <input type="search" id="history-search" maxlength="100" placeholder="搜索标题或对话内容…" aria-label="搜索对话历史">
+      </div>
+      <div class="history-toolbar">
+        <button type="button" id="new-chat-btn">＋ 新对话</button>
+        <span id="history-count">暂无历史</span>
+      </div>
+      <ul class="history-list" id="history-list">
+        <li class="history-empty">还没有历史对话</li>
+      </ul>
+    </section>
+    <section class="side-card card pending-panel" id="pending-panel" hidden>
+      <p class="kicker">NEEDS IMPROVEMENT</p>
+      <h2>待改进</h2>
+      <p class="sub">点踩过且还没处理的问题，可以补充资料或写成纠错入库。</p>
+      <ul class="pending-list" id="pending-list">
+        <li class="pending-empty">正在读取待改进…</li>
+      </ul>
+    </section>
+  </aside>
+
+  <main class="main card">
+    <header class="top">
+      <div><h1>知识库问答</h1><p>回答只来自你资料架上的内容</p></div>
+      <div class="status" id="status-pill">
+        <span class="dot off" id="status-dot"></span>
+        <span id="status-text">正在读取知识库…</span>
+        <span class="sep"></span>
+        <span id="chunk-count">索引读取中</span>
+        <button type="button" id="reset-btn" title="开始新对话">新对话</button>
+      </div>
+    </header>
+
+    <section class="chat" id="conversation" aria-live="polite">
+      <div class="thread" id="thread">
+        <section class="welcome">
+          <span class="welcome-badge">LOCAL · PRIVATE · GROUNDED</span>
+          <h2>问点什么？</h2>
+          <p>从资料架上的笔记里找答案，每条回答都会标出依据。</p>
+          <ol class="steps">
+            <li><span>用左侧「上传资料」加入 Markdown、TXT、PDF 或 DOCX</span></li>
+            <li><span>文件会自动切分并写入本地索引</span></li>
+            <li><span>回到这里，直接提问</span></li>
+          </ol>
+        </section>
+      </div>
+    </section>
+
+    <form class="composer" id="composer">
+      <div class="composer-inner">
+        <div class="composer-scope">
+          <label for="scope-select">范围</label>
+          <select id="scope-select" aria-label="检索范围">
+            <option value="all">全部资料</option>
+          </select>
+          <span class="scope-hint" id="scope-hint"></span>
+        </div>
+        <div class="input-row">
+          <label class="sr-only" for="question-input">问题</label>
+          <textarea id="question-input" rows="1" maxlength="2000" placeholder="问你的笔记一个问题…"></textarea>
+          <button type="submit" class="btn-send" id="send-btn">提问</button>
+          <button type="button" class="btn-stop" id="stop-btn" hidden>停止</button>
+        </div>
+        <p class="composer-note">Enter 发送，Shift + Enter 换行 · 回答由模型生成，请对照下方依据核对</p>
+      </div>
+    </form>
+  </main>
+
+  <aside class="right" aria-label="运行状态">
+    <div class="stats">
+      <div class="stat s1"><div class="k">资料</div><div class="v" id="stat-docs">0</div><div class="m">FILES</div></div>
+      <div class="stat s2"><div class="k">片段</div><div class="v" id="stat-chunks">0</div><div class="m">CHUNKS</div></div>
+      <div class="stat s3"><div class="k">模型</div><div class="v text" id="stat-model">未配置</div><div class="m">LLM</div></div>
+      <div class="stat s4"><div class="k">后端</div><div class="v" id="stat-backend">本地</div><div class="m">EMBEDDED</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><h3>模型配置</h3><span id="model-source">未配置</span></div>
+      <div class="model-name" id="model-config-name">未配置</div>
+      <div class="model-url" id="model-config-url">尚未填写服务地址</div>
+      <button type="button" class="btn-block primary" id="open-settings-btn">配置大模型</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>本次响应</h3><span>E2E LATENCY</span></div>
+      <div class="latency"><b id="latency-value">—</b><small>ms</small></div>
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <section class="panel sources-panel">
+      <div class="panel-head"><h3>最近引用</h3><span id="source-count">0 条</span></div>
+      <div class="source-summary" id="source-summary"><p class="muted">回答后显示引用来源</p></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>索引状态</h3><span>LIVE</span></div>
+      <ul class="checks">
+        <li id="check-embed" class="off"><i></i>嵌入模型<span class="chk-name" id="check-embed-name"></span></li>
+        <li id="check-rerank" class="off"><i></i>重排模型<span class="chk-name" id="check-rerank-name"></span></li>
+        <li id="check-bm25" class="off"><i></i>BM25 索引</li>
+        <li id="check-llm" class="off"><i></i>大模型配置</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<div class="modal" id="settings-modal" hidden>
+  <div class="modal-backdrop" data-close-settings></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <header class="modal-head">
+      <div>
+        <p class="kicker">LLM SETTINGS</p>
+        <h2 id="settings-title">大模型配置</h2>
+        <p>任意 OpenAI 兼容接口。保存后立即生效，无需重启服务；配置保存在 data/llm_settings.json。</p>
+      </div>
+      <button type="button" class="modal-close" id="settings-close" aria-label="关闭">×</button>
+    </header>
+
+    <div class="presets" role="group" aria-label="快速填充">
+      <span>快速填充</span>
+      <button type="button" data-preset="siliconflow">SiliconFlow</button>
+      <button type="button" data-preset="openai">OpenAI</button>
+      <button type="button" data-preset="deepseek">DeepSeek</button>
+      <button type="button" data-preset="ollama">Ollama 本地</button>
+    </div>
+
+    <form id="settings-form">
+      <label class="field full"><span>服务地址 Base URL</span><input id="set-base-url" placeholder="https://api.siliconflow.cn/v1" autocomplete="off" spellcheck="false"><em>需要包含 /v1 等路径前缀，以服务商文档为准</em></label>
+
+      <label class="field full"><span>API Key</span>
+        <div class="key-row">
+          <input id="set-api-key" type="password" placeholder="留空则沿用已保存的 Key" autocomplete="new-password" spellcheck="false">
+          <button type="button" id="toggle-key">显示</button>
+          <button type="button" id="clear-key">清除</button>
+        </div>
+        <em id="key-hint">未保存 Key（Ollama 等本地服务可留空）</em>
+      </label>
+
+      <div class="field"><span>模型名称</span>
+        <div class="model-row">
+          <div class="model-input-wrap">
+            <input id="set-model" placeholder="deepseek-ai/DeepSeek-V3" autocomplete="off" spellcheck="false" aria-haspopup="listbox" aria-expanded="false">
+          </div>
+          <button type="button" id="fetch-models">拉取</button>
+        </div>
+        <em id="model-hint">拉取后可从列表选择，也可以直接输入</em>
+      </div>
+
+      <label class="field"><span>温度 temperature</span>
+        <div class="range-row"><input id="set-temperature" type="range" min="0" max="2" step="0.1" value="0.3"><b id="temperature-value">0.3</b></div>
+      </label>
+
+      <label class="field third"><span>最大输出 tokens</span><input id="set-max-tokens" type="number" min="1" max="32768" value="1024"></label>
+      <label class="field third"><span>超时（秒）</span><input id="set-timeout" type="number" min="1" max="600" value="60"></label>
+      <label class="field third"><span>失败重试次数</span><input id="set-retries" type="number" min="0" max="10" value="2"></label>
+
+      <div class="test-row">
+        <button type="button" id="test-llm">测试连接</button>
+        <span id="test-result" role="status">尚未测试</span>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="settings-reset" class="ghost">恢复 .env</button>
+        <button type="button" id="settings-cancel">取消</button>
+        <button type="submit" class="primary" id="settings-save">保存并应用</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="shelf-modal" hidden>
+  <div class="modal-backdrop" data-close-shelf></div>
+  <div class="modal-card shelf-card" role="dialog" aria-modal="true" aria-labelledby="shelf-title">
+    <header class="modal-head">
+      <div>
+        <p class="kicker">DOCUMENT SHELF</p>
+        <h2 id="shelf-title">资料架</h2>
+        <p>点一份资料查看分段内容；上传、重建索引和删除也在这里。</p>
+      </div>
+      <button type="button" class="modal-close" id="shelf-close" aria-label="关闭">×</button>
+    </header>
+    <div class="shelf-list" id="shelf-list"></div>
+    <div class="shelf-actions">
+      <label class="shelf-upload" for="file-input" id="shelf-upload" role="button" tabindex="0">上传资料</label>
+      <button type="button" id="shelf-reindex">重建索引</button>
+      <span id="shelf-note"></span>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="doc-modal" hidden>
+  <div class="modal-backdrop" data-close-doc></div>
+  <div class="modal-card doc-card" role="dialog" aria-modal="true" aria-labelledby="doc-title">
+    <header class="modal-head">
+      <div>
+        <p class="kicker">DOCUMENT PREVIEW</p>
+        <h2 id="doc-title">资料</h2>
+        <p id="doc-meta"></p>
+      </div>
+      <button type="button" class="modal-close" id="doc-close" aria-label="关闭">×</button>
+    </header>
+    <div class="doc-module-row">
+      <span>所属模块</span>
+      <select id="doc-module-select" aria-label="资料所属模块"></select>
+      <button type="button" id="doc-module-save">保存归类</button>
+      <em id="doc-module-note"></em>
+    </div>
+    <div class="doc-preview" id="doc-preview"></div>
+    <div class="modal-actions doc-actions">
+      <button type="button" id="doc-delete" class="ghost danger">删除这份资料</button>
+      <button type="button" id="doc-ask" class="primary">就这篇提问</button>
+      <button type="button" id="doc-done">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="confirm-modal" hidden>
+  <div class="modal-backdrop" data-confirm-cancel></div>
+  <div class="modal-card confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <header class="modal-head">
+      <div>
+        <p class="kicker" id="confirm-kicker">DELETE DOCUMENT</p>
+        <h2 id="confirm-title">删除这份资料？</h2>
+        <p id="confirm-message">删除后无法恢复。</p>
+      </div>
+      <button type="button" class="modal-close" id="confirm-close" aria-label="关闭">×</button>
+    </header>
+    <div class="confirm-doc" id="confirm-doc" hidden>
+      <b id="confirm-doc-title"></b>
+      <small id="confirm-doc-meta"></small>
+    </div>
+    <div class="modal-actions confirm-actions">
+      <button type="button" id="confirm-cancel">取消</button>
+      <button type="button" id="confirm-ok" class="danger-solid">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="correction-modal" hidden>
+  <div class="modal-backdrop" data-close-correction></div>
+  <div class="modal-card form-card" role="dialog" aria-modal="true" aria-labelledby="correction-title">
+    <header class="modal-head">
+      <div>
+        <p class="kicker">WRITE CORRECTION</p>
+        <h2 id="correction-title">写一条纠错</h2>
+        <p>纠错会按「问题 / 标准答案 / 备注」保存到资料库并立即建立索引，之后回答时会加权优先参考。</p>
+      </div>
+      <button type="button" class="modal-close" id="correction-close" aria-label="关闭">×</button>
+    </header>
+    <div class="form-stack">
+      <label class="field full"><span>问题</span><textarea id="correction-question" rows="2" maxlength="2000"></textarea></label>
+      <label class="field full"><span>标准答案</span><textarea id="correction-answer" rows="5" maxlength="8000" placeholder="写出你希望知识库以后给出的正确答案"></textarea></label>
+      <label class="field full"><span>备注（可选）</span><input id="correction-note" maxlength="1000" placeholder="例如：依据哪份资料、容易混淆的点"></label>
+    </div>
+    <div class="modal-actions form-actions">
+      <span class="form-status" id="correction-status" role="status"></span>
+      <button type="button" id="correction-cancel">取消</button>
+      <button type="button" class="primary" id="correction-save">保存并入库</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="note-modal" hidden>
+  <div class="modal-backdrop" data-close-note></div>
+  <div class="modal-card form-card" role="dialog" aria-modal="true" aria-labelledby="note-title-heading">
+    <header class="modal-head">
+      <div>
+        <p class="kicker">SAVE AS NOTE</p>
+        <h2 id="note-title-heading">存为笔记</h2>
+        <p>会把问题、回答和引用资料拼成 Markdown，保存到资料架的笔记目录并立即入库。</p>
+      </div>
+      <button type="button" class="modal-close" id="note-close" aria-label="关闭">×</button>
+    </header>
+    <div class="form-stack">
+      <label class="field full"><span>笔记标题</span><input id="note-title-input" maxlength="120" placeholder="给这条笔记起个标题"></label>
+    </div>
+    <div class="modal-actions form-actions">
+      <span class="form-status" id="note-status" role="status"></span>
+      <button type="button" id="note-cancel">取消</button>
+      <button type="button" class="primary" id="note-save">保存到资料架</button>
+    </div>
+  </div>
+</div>
+
+<div class="drop-overlay" id="drop-overlay" hidden>
+  <div class="drop-box">松开鼠标，上传资料<small>支持 Markdown、TXT、PDF、DOCX，可一次拖入多个文件</small></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="model-menu" id="model-menu" role="listbox" hidden></div>
+
+<script src="/static/mermaid.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const $ = (sel) => document.querySelector(sel);
+  const thread = $("#thread");
+  const conversation = $("#conversation");
+  const input = $("#question-input");
+  const composer = $("#composer");
+  const sendBtn = $("#send-btn");
+  const stopBtn = $("#stop-btn");
+  const resetBtn = $("#reset-btn");
+  const reindexBtn = $("#reindex-btn");
+  const uploadBtn = $("#upload-btn");
+  const fileInput = $("#file-input");
+  const docList = $("#doc-list");
+  const historyList = $("#history-list");
+  const historyCount = $("#history-count");
+  const newChatBtn = $("#new-chat-btn");
+  const ingestNote = $("#ingest-note");
+  const settingsModal = $("#settings-modal");
+  const settingsForm = $("#settings-form");
+  const setBaseUrl = $("#set-base-url");
+  const setApiKey = $("#set-api-key");
+  const setModel = $("#set-model");
+  const setTemperature = $("#set-temperature");
+  const setMaxTokens = $("#set-max-tokens");
+  const setTimeoutValue = $("#set-timeout");
+  const setRetries = $("#set-retries");
+  const keyHint = $("#key-hint");
+  const testResult = $("#test-result");
+  const modelMenu = $("#model-menu");
+  const modelHint = $("#model-hint");
+  const shelfModal = $("#shelf-modal");
+  const shelfList = $("#shelf-list");
+  const shelfNote = $("#shelf-note");
+  const docModal = $("#doc-modal");
+  const docTitle = $("#doc-title");
+  const docMeta = $("#doc-meta");
+  const docPreview = $("#doc-preview");
+  const docModuleSelect = $("#doc-module-select");
+  const docModuleSave = $("#doc-module-save");
+  const docModuleNote = $("#doc-module-note");
+  const confirmModal = $("#confirm-modal");
+  const confirmKicker = $("#confirm-kicker");
+  const confirmTitle = $("#confirm-title");
+  const confirmMessage = $("#confirm-message");
+  const confirmDoc = $("#confirm-doc");
+  const confirmDocTitle = $("#confirm-doc-title");
+  const confirmDocMeta = $("#confirm-doc-meta");
+  const confirmOk = $("#confirm-ok");
+  const confirmCancel = $("#confirm-cancel");
+  const app = $("#app");
+  const docsPanel = $("#docs-panel");
+  const historyPanel = $("#history-panel");
+  const side = $(".side");
+  const railChat = $("#rail-chat");
+  const railDocs = $("#rail-docs");
+  const railHistory = $("#rail-history");
+  const railPending = $("#rail-pending");
+  const pendingPanel = $("#pending-panel");
+  const pendingList = $("#pending-list");
+  const pendingBadge = $("#pending-badge");
+  const historySearch = $("#history-search");
+  const scopeSelect = $("#scope-select");
+  const scopeHint = $("#scope-hint");
+  const correctionModal = $("#correction-modal");
+  const correctionQuestion = $("#correction-question");
+  const correctionAnswer = $("#correction-answer");
+  const correctionNote = $("#correction-note");
+  const correctionStatus = $("#correction-status");
+  const correctionSave = $("#correction-save");
+  const noteModal = $("#note-modal");
+  const noteTitleInput = $("#note-title-input");
+  const noteStatus = $("#note-status");
+  const noteSave = $("#note-save");
+  const uploadProgress = $("#upload-progress");
+  const uploadProgressBar = $("#upload-progress-bar");
+  const dropOverlay = $("#drop-overlay");
+  const toast = $("#toast");
+
+  const STORAGE_KEY = "kb_turns_v1";
+  const SESSIONS_KEY = "kb_sessions_v1";
+  const ACTIVE_SESSION_KEY = "kb_active_session_v1";
+  const SESSION_SYNC_KEY = "kb_sessions_synced_v1";
+  const MAX_TURNS = 20;
+  const MODULE_ORDER = ["RAG", "对话与 Agent", "工程与部署", "评测与数据", "其他"];
+
+  let busy = false;
+  let history = [];
+  let turns = [];
+  let sessions = [];
+  let activeSessionId = "";
+  let sidePanel = "";
+  let activeController = null;
+  let llmConfig = null;
+  let clearKey = false;
+  let settingsBusy = false;
+  let modelOptions = [];
+  let modelActive = -1;
+  let documents = [];
+  let activeSource = "";
+  let previewSource = "";
+  let pendingFeedback = [];
+  let historyQuery = "";
+  let scopeValue = "all";
+  let scopeDocSource = "";
+  let correctionCtx = { turnId: "", sessionId: "" };
+  let noteTurn = null;
+  let toastTimer = 0;
+
+  // ---------- API ----------
+  async function api(path, options) {
+    const res = await fetch("/api" + path, Object.assign({
+      headers: { "Content-Type": "application/json" },
+    }, options || {}));
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* 非 JSON 响应 */ }
+    if (!res.ok) {
+      const detail = typeof data.detail === "string" ? data.detail : "请求失败（" + res.status + "）";
+      throw new Error(detail);
+    }
+    return data;
+  }
+
+  // ---------- 渲染工具 ----------
+  function esc(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    })[c]);
+  }
+
+  function renderMarkdown(src, maxCite) {
+    const blocks = [];
+    let text = String(src).replace(/```([\w+-]*)[ \t]*\r?\n?([\s\S]*?)```/g, (_, lang, code) => {
+      const clean = code.replace(/\n$/, "");
+      if (/^mermaid$/i.test(lang || "")) {
+        blocks.push('<pre class="mermaid">' + esc(clean) + "</pre>");
+      } else {
+        blocks.push("<pre><code>" + esc(clean) + "</code></pre>");
+      }
+      return "\u0000B" + (blocks.length - 1) + "\u0000";
+    });
+
+    text = esc(text);
+
+    const inline = [];
+    text = text.replace(/`([^`\n]+)`/g, (_, code) => {
+      inline.push("<code>" + code + "</code>");
+      return "\u0000I" + (inline.length - 1) + "\u0000";
+    });
+
+    text = text.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    text = text.replace(/\[(\d+)\]/g, (m, n) => {
+      const index = Number(n);
+      if (!maxCite) return m;
+      // maxCite 存在时越界编号直接丢弃，避免显示点不开的 [n]
+      if (index < 1 || index > maxCite) return "";
+      return '<button type="button" class="cite" data-cite="' + n + '">[' + n + "]</button>";
+    });
+
+    let html = "";
+    for (const block of text.split(/\n{2,}/)) {
+      const lines = block.split("\n").filter((l) => l.trim() !== "");
+      if (!lines.length) continue;
+
+      if (/^\u0000B\d+\u0000$/.test(block.trim())) {
+        html += block.trim();
+        continue;
+      }
+
+      const heading = lines[0].match(/^(#{1,3})\s+(.*)$/);
+      if (heading && lines.length === 1) {
+        const level = heading[1].length + 1;
+        html += "<h" + level + ">" + heading[2] + "</h" + level + ">";
+        continue;
+      }
+
+      if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
+        html += "<ul>" + lines.map((l) =>
+          "<li>" + l.replace(/^\s*[-*]\s+/, "") + "</li>").join("") + "</ul>";
+        continue;
+      }
+
+      if (lines.every((l) => /^\s*\d+[.)]\s+/.test(l))) {
+        html += "<ol>" + lines.map((l) =>
+          "<li>" + l.replace(/^\s*\d+[.)]\s+/, "") + "</li>").join("") + "</ol>";
+        continue;
+      }
+
+      html += "<p>" + lines.join("<br>") + "</p>";
+    }
+
+    html = html.replace(/\u0000B(\d+)\u0000/g, (_, i) => blocks[+i]);
+    html = html.replace(/\u0000I(\d+)\u0000/g, (_, i) => inline[+i]);
+    return html;
+  }
+
+  let mermaidSeq = 0;
+  let mermaidReady = false;
+
+  function ensureMermaid() {
+    if (!window.mermaid) return false;
+    if (!mermaidReady) {
+      window.mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: "default",
+        fontFamily: "Microsoft YaHei, PingFang SC, sans-serif",
+      });
+      mermaidReady = true;
+    }
+    return true;
+  }
+
+  // 把容器里的 mermaid 源码块画成 SVG；渲染失败保留源码并提示
+  async function hydrateMermaid(root) {
+    if (!root || !ensureMermaid()) return;
+    const nodes = Array.from(root.querySelectorAll("pre.mermaid:not([data-mermaid-done])"));
+    for (const node of nodes) {
+      if (!node.isConnected) continue;
+      node.setAttribute("data-mermaid-done", "1");
+      const code = node.textContent || "";
+      if (!code.trim()) continue;
+      const id = "kb-mermaid-" + (++mermaidSeq);
+      try {
+        const result = await window.mermaid.render(id, code);
+        if (!node.isConnected) continue;
+        const figure = document.createElement("div");
+        figure.className = "mermaid-figure";
+        figure.innerHTML = result.svg;
+        if (typeof result.bindFunctions === "function") result.bindFunctions(figure);
+        node.replaceWith(figure);
+      } catch (err) {
+        ["d" + id, id].forEach((tmp) => {
+          const leftover = document.getElementById(tmp);
+          if (leftover && leftover.parentNode === document.body) leftover.remove();
+        });
+        node.classList.add("mermaid-error");
+        const note = document.createElement("p");
+        note.className = "mermaid-error-note";
+        note.textContent = "流程图渲染失败，已保留下方源码。";
+        node.insertAdjacentElement("afterend", note);
+      }
+    }
+  }
+
+  function hasValidCitation(text, maxCite) {
+    if (!maxCite) return false;
+    const re = /\[(\d+)\]/g;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      const index = Number(match[1]);
+      if (index >= 1 && index <= maxCite) return true;
+    }
+    return false;
+  }
+
+  function scrollToBottom() {
+    conversation.scrollTop = conversation.scrollHeight;
+  }
+
+  function scoreLabel(hit) {
+    const score = hit.score;
+    if (score === null || score === undefined) return "";
+    return "得分 " + Number(score).toFixed(2);
+  }
+
+  function sourcesHtml(citations) {
+    if (!citations || !citations.length) return "";
+    const items = citations.map((hit, i) => {
+      const no = i + 1;
+      const title = esc(hit.title || hit.source || "未命名文档");
+      const source = esc(hit.source || "");
+      const meta = "第 " + (Number(hit.chunk_index) + 1) + " 段";
+      const score = scoreLabel(hit);
+      return (
+        '<details class="source" data-no="' + no + '">' +
+          "<summary>" +
+            '<span class="source-no">' + no + "</span>" +
+            '<span class="source-title">' + title + "</span>" +
+            '<span class="source-meta">' + (score ? score + " · " : "") + meta + "</span>" +
+          "</summary>" +
+          '<p class="source-text">' + esc(hit.text) + "</p>" +
+        "</details>"
+      );
+    }).join("");
+
+    return (
+      '<section class="sources">' +
+        "<h3>依据</h3>" + items +
+      "</section>"
+    );
+  }
+
+  function hideWelcome() {
+    thread.querySelectorAll(".welcome").forEach((el) => el.remove());
+  }
+
+  function addQuestion(text) {
+    hideWelcome();
+    const el = document.createElement("div");
+    el.className = "question";
+    el.innerHTML = '<span class="q-text">' + esc(text) + "</span>";
+    thread.appendChild(el);
+    scrollToBottom();
+    return el;
+  }
+
+  function addThinking() {
+    const el = document.createElement("div");
+    el.className = "answer";
+    el.innerHTML = '<span class="thinking">正在翻资料…</span>';
+    thread.appendChild(el);
+    scrollToBottom();
+    return el;
+  }
+
+  function addNotice(message) {
+    hideWelcome();
+    const el = document.createElement("div");
+    el.className = "notice";
+    el.textContent = message;
+    thread.appendChild(el);
+    scrollToBottom();
+  }
+
+  // ---------- 互动 ----------
+  function setBusy(value) {
+    busy = value;
+    sendBtn.disabled = value || !input.value.trim();
+    reindexBtn.disabled = value;
+    uploadBtn.classList.toggle("is-disabled", value);
+    uploadBtn.setAttribute("aria-disabled", value ? "true" : "false");
+    uploadBtn.tabIndex = value ? -1 : 0;
+    input.setAttribute("aria-busy", value ? "true" : "false");
+  }
+
+  function autoGrow() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 168) + "px";
+  }
+
+  function makeSessionId() {
+    return "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function makeTurnId() {
+    return "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function normalizeTurns(data) {
+    if (!Array.isArray(data)) return [];
+    return data.filter((item) =>
+      item && typeof item.question === "string" && typeof item.answer === "string"
+    ).map((item) => ({
+      id: typeof item.id === "string" && /^[\w-]+$/.test(item.id) ? item.id : makeTurnId(),
+      question: item.question,
+      answer: item.answer,
+      citations: Array.isArray(item.citations)
+        ? item.citations.filter((c) => c && typeof c === "object")
+        : [],
+      standalone: typeof item.standalone === "string" ? item.standalone : "",
+      stopped: !!item.stopped,
+      feedback: item.feedback === "up" || item.feedback === "down" ? item.feedback : "",
+      feedbackReason: typeof item.feedbackReason === "string" ? item.feedbackReason : "",
+      mode: typeof item.mode === "string" ? item.mode : "",
+      model: typeof item.model === "string" ? item.model : "",
+      contextChars: Number(item.contextChars) || 0,
+      suggestions: Array.isArray(item.suggestions)
+        ? item.suggestions.filter((s) => typeof s === "string").slice(0, 6)
+        : [],
+      nearMisses: Array.isArray(item.nearMisses)
+        ? item.nearMisses.filter((c) => c && typeof c === "object").slice(0, 5)
+        : [],
+    })).slice(-MAX_TURNS);
+  }
+
+  function formatSessionTime(ts) {
+    const date = new Date(Number(ts) || 0);
+    if (Number.isNaN(date.getTime())) return "";
+    const now = new Date();
+    if (date.toDateString() === now.toDateString()) {
+      return date.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+    }
+    return (date.getMonth() + 1) + "/" + date.getDate();
+  }
+
+  function rememberActiveSession(id) {
+    try {
+      if (id) localStorage.setItem(ACTIVE_SESSION_KEY, id);
+      else localStorage.removeItem(ACTIVE_SESSION_KEY);
+    } catch (e) { /* 存储不可用 */ }
+  }
+
+  function cacheSessions() {
+    try {
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions.slice(0, 30)));
+    } catch (e) { /* 存储不可用或超出配额 */ }
+  }
+
+  function normalizeSessions(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((item) =>
+      item && typeof item === "object"
+      && typeof item.id === "string" && /^[\w-]{1,80}$/.test(item.id)
+    ).map((item) => ({
+      id: item.id,
+      title: typeof item.title === "string" && item.title.trim()
+        ? item.title.trim().slice(0, 40)
+        : "新对话",
+      createdAt: Number(item.createdAt) || Date.now(),
+      updatedAt: Number(item.updatedAt) || Date.now(),
+      turns: normalizeTurns(item.turns),
+    })).filter((item) => item.turns.length)
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, 30);
+  }
+
+  function readStoredSessions() {
+    let stored = null;
+    try { stored = localStorage.getItem(SESSIONS_KEY); } catch (e) { /* 存储不可用 */ }
+    if (stored !== null) {
+      try {
+        const raw = JSON.parse(stored);
+        if (Array.isArray(raw)) return normalizeSessions(raw);
+      } catch (e) { /* 损坏则回退到旧版存储 */ }
+    }
+
+    // 兼容旧版单会话存储
+    const legacy = loadTurns();
+    if (!legacy.length) return [];
+    const now = Date.now();
+    const session = {
+      id: makeSessionId(),
+      title: legacy[0].question.trim().slice(0, 40) || "新对话",
+      createdAt: now,
+      updatedAt: now,
+      turns: legacy,
+    };
+    try {
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify([session]));
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) { /* 存储不可用 */ }
+    return [session];
+  }
+
+  // 同一会话的保存/删除按顺序发往服务端，避免旧请求覆盖新状态
+  const sessionSyncQueue = new Map();
+
+  function enqueueSessionOp(id, task) {
+    const prev = sessionSyncQueue.get(id) || Promise.resolve();
+    const next = prev.catch(() => {}).then(task);
+    sessionSyncQueue.set(id, next.catch(() => {}));
+    return next;
+  }
+
+  function persistSession(session) {
+    if (!session || !session.id) return Promise.resolve(null);
+    const body = JSON.stringify({
+      title: session.title,
+      createdAt: session.createdAt,
+      updatedAt: session.updatedAt,
+      turns: session.turns,
+    });
+    return enqueueSessionOp(session.id, () =>
+      api("/sessions/" + encodeURIComponent(session.id), { method: "PUT", body })
+    ).catch((err) => {
+      console.warn("同步对话历史失败", err);
+      return null;
+    });
+  }
+
+  function removeSessionOnServer(id) {
+    return enqueueSessionOp(id, () =>
+      api("/sessions/" + encodeURIComponent(id), { method: "DELETE" })
+    );
+  }
+
+  function sessionMatchesQuery(session, keyword) {
+    if (!keyword) return true;
+    const title = (session.title || "").toLowerCase();
+    if (title.includes(keyword)) return true;
+    return (session.turns || []).some((turn) =>
+      String(turn.question || "").toLowerCase().includes(keyword)
+      || String(turn.answer || "").toLowerCase().includes(keyword)
+    );
+  }
+
+  function renderHistory() {
+    sessions.sort((a, b) => b.updatedAt - a.updatedAt);
+    const keyword = historyQuery.trim().toLowerCase();
+    const visible = keyword
+      ? sessions.filter((session) => sessionMatchesQuery(session, keyword))
+      : sessions;
+    historyCount.textContent = !sessions.length
+      ? "暂无历史"
+      : (keyword ? visible.length + " / " + sessions.length + " 条对话" : sessions.length + " 条对话");
+    if (!sessions.length) {
+      historyList.innerHTML = '<li class="history-empty">还没有历史对话</li>';
+      return;
+    }
+    if (!visible.length) {
+      historyList.innerHTML = '<li class="history-empty">没有匹配「' + esc(historyQuery.trim()) + "」的对话</li>";
+      return;
+    }
+    historyList.innerHTML = visible.map((session) => {
+      const title = session.title || (session.turns[0] && session.turns[0].question) || "新对话";
+      return '<li class="history-item' + (session.id === activeSessionId ? " on" : "") + '">' +
+        '<button type="button" class="history-open" data-id="' + esc(session.id) + '">' +
+          '<span class="history-title">' + esc(title) + "</span>" +
+          '<span class="history-meta">' + formatSessionTime(session.updatedAt) +
+            " · " + session.turns.length + " 轮</span>" +
+        "</button>" +
+        '<button type="button" class="history-rename" data-id="' + esc(session.id) +
+          '" aria-label="重命名这条历史" title="重命名">✎</button>' +
+        '<button type="button" class="history-del" data-id="' + esc(session.id) +
+          '" aria-label="删除这条历史">×</button>' +
+      "</li>";
+    }).join("");
+  }
+
+  function startRenameSession(id) {
+    const session = sessions.find((item) => item.id === id);
+    if (!session) return;
+    const item = Array.from(historyList.querySelectorAll(".history-item"))
+      .find((el) => el.querySelector(".history-open") &&
+        el.querySelector(".history-open").getAttribute("data-id") === id);
+    const openBtn = item && item.querySelector(".history-open");
+    const titleEl = openBtn && openBtn.querySelector(".history-title");
+    if (!titleEl) return;
+    const inputEl = document.createElement("input");
+    inputEl.className = "history-rename-input";
+    inputEl.maxLength = 40;
+    inputEl.value = session.title || (session.turns[0] && session.turns[0].question) || "";
+    titleEl.replaceWith(inputEl);
+    inputEl.focus();
+    inputEl.select();
+    let done = false;
+    const finish = async (save) => {
+      if (done) return;
+      done = true;
+      const value = inputEl.value.trim().slice(0, 40);
+      if (save && value && value !== session.title) {
+        session.title = value;
+        session.updatedAt = Date.now();
+        cacheSessions();
+        await persistSession(session);
+      }
+      renderHistory();
+    };
+    inputEl.addEventListener("click", (event) => event.stopPropagation());
+    inputEl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        event.stopPropagation();
+        finish(true);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        finish(false);
+      }
+    });
+    inputEl.addEventListener("blur", () => finish(true));
+  }
+
+  function renderWelcome() {
+    thread.innerHTML = '<section class="welcome">' +
+      '<span class="welcome-badge">LOCAL · PRIVATE · GROUNDED</span>' +
+      "<h2>问点什么？</h2>" +
+      "<p>从资料架上的笔记里找答案，每条回答都会标出依据。</p>" +
+      "</section>";
+  }
+
+  function renderCurrentTurns() {
+    thread.innerHTML = "";
+    history = [];
+    if (!turns.length) {
+      renderWelcome();
+      renderSourceSummary([]);
+      setLatency(null);
+      return;
+    }
+    for (const turn of turns) {
+      addQuestion(turn.question);
+      const view = createStreamingAnswer(turn.citations, turn.standalone, turn.question);
+      view.body.classList.remove("streaming");
+      view.body.innerHTML = renderMarkdown(turn.answer, turn.citations.length);
+      if (turn.stopped) {
+        const note = document.createElement("p");
+        note.className = "rewrite-note";
+        note.textContent = "已停止生成。";
+        view.body.insertAdjacentElement("afterend", note);
+      }
+      renderAnswerActions(view.el, turn);
+      renderTurnExtras(view.el, turn);
+      history.push({ role: "user", content: turn.question });
+      history.push({ role: "assistant", content: turn.answer });
+    }
+    if (history.length > MAX_TURNS * 2) history = history.slice(-MAX_TURNS * 2);
+    hydrateMermaid(thread);
+    renderSourceSummary(turns[turns.length - 1].citations);
+    scrollToBottom();
+  }
+
+  function rebuildHistory() {
+    history = [];
+    for (const turn of turns) {
+      history.push({ role: "user", content: turn.question });
+      history.push({ role: "assistant", content: turn.answer });
+    }
+    if (history.length > MAX_TURNS * 2) history = history.slice(-MAX_TURNS * 2);
+  }
+
+  function openSession(id) {
+    if (busy) return;
+    const session = sessions.find((item) => item.id === id);
+    if (!session) return;
+    activeSessionId = id;
+    rememberActiveSession(id);
+    turns = normalizeTurns(session.turns);
+    renderCurrentTurns();
+    renderHistory();
+    if (isNarrowLayout()) setSidePanel("");
+    input.focus();
+  }
+
+  async function deleteSession(id) {
+    if (busy) return;
+    const session = sessions.find((item) => item.id === id);
+    if (!session) return;
+    const title = session.title
+      || (session.turns && session.turns[0] && session.turns[0].question)
+      || "新对话";
+    const count = Array.isArray(session.turns) ? session.turns.length : 0;
+    const confirmed = await askConfirm({
+      kicker: "DELETE CONVERSATION",
+      title: "删除这条对话历史？",
+      message: "删除后这段对话将无法恢复，资料库里的内容不受影响。",
+      okText: "确认删除",
+      docTitle: title,
+      docMeta: count + " 轮对话",
+    });
+    if (!confirmed || busy) return;
+    try {
+      await removeSessionOnServer(id);
+    } catch (err) {
+      addNotice("删除对话失败：" + (err.message || "请稍后再试。"));
+      return;
+    }
+    sessions = sessions.filter((item) => item.id !== id);
+    cacheSessions();
+    if (activeSessionId === id) resetThread();
+    else renderHistory();
+  }
+
+  function resetThread() {
+    if (busy) return;
+    turns = [];
+    history = [];
+    activeSessionId = "";
+    rememberActiveSession("");
+    renderWelcome();
+    input.value = "";
+    autoGrow();
+    setBusy(false);
+    renderSourceSummary([]);
+    setLatency(null);
+    renderHistory();
+    if (isNarrowLayout()) setSidePanel("");
+    input.focus();
+  }
+
+  function isNearBottom() {
+    return conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 120;
+  }
+
+  function createStreamingAnswer(citations, standalone, question, placeholder) {
+    hideWelcome();
+    const el = document.createElement("div");
+    el.className = "answer";
+    const note = standalone && standalone !== question
+      ? '<p class="rewrite-note">按「' + esc(standalone) + '」检索</p>'
+      : "";
+    el.innerHTML = '<div class="answer-body streaming"></div>' + note + sourcesHtml(citations);
+    if (placeholder && placeholder.parentNode) placeholder.replaceWith(el);
+    else thread.appendChild(el);
+    return { el: el, body: el.querySelector(".answer-body") };
+  }
+
+  // ---------- 回答反馈 ----------
+  const FEEDBACK_REASONS = ["没查到依据", "答非所问", "内容过时", "内容有误"];
+  const ACT_ICONS = {
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.33 2.33 0 0 1 22 4v7a2.33 2.33 0 0 1-2.33 2.33H17"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+    retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  };
+
+  function findTurn(id) {
+    if (!id) return null;
+    return turns.find((item) => item.id === id) || null;
+  }
+
+  function answerActionsFor(id) {
+    if (!id) return null;
+    return document.querySelector('.answer-actions[data-turn-id="' + id + '"]');
+  }
+
+  function dataFlowText(turn) {
+    if (!turn) return "";
+    if (turn.mode === "extractive") {
+      return "当前为仅检索模式，未调用大模型，资料全部留在本机";
+    }
+    if (turn.mode === "no_result") {
+      return "本次未向大模型发送资料，检索全部在本机完成";
+    }
+    if (turn.mode !== "llm") return "";
+    const count = (turn.citations || []).length;
+    const chars = Number(turn.contextChars) || 0;
+    const model = turn.model || "未配置模型";
+    return "本次发送 " + count + " 段（约 " + chars + " 字）给 " + model + "，其余留在本机";
+  }
+
+  function nearMissesHtml(items) {
+    if (!items || !items.length) return "";
+    const rows = items.map((hit) => {
+      const title = esc(hit.title || hit.source || "未命名文档");
+      const score = scoreLabel(hit);
+      const meta = "第 " + (Number(hit.chunk_index) + 1) + " 段";
+      return '<details class="source">' +
+        "<summary>" +
+          '<span class="source-title">' + title + "</span>" +
+          '<span class="source-meta">' + (score ? score + " · " : "") + meta + "</span>" +
+        "</summary>" +
+        '<p class="source-text">' + esc(hit.text || "") + "</p>" +
+      "</details>";
+    }).join("");
+    return '<div class="near-misses">' +
+      "<h3>可能相关的片段（得分较低，仅供参考，未用于生成回答）</h3>" +
+      rows +
+      '<div class="no-result-acts">' +
+        '<button type="button" data-result-action="upload">补充资料</button>' +
+        '<button type="button" data-result-action="refocus">换问法</button>' +
+      "</div></div>";
+  }
+
+  function renderTurnExtras(answerEl, turn) {
+    if (!answerEl || !turn) return;
+    answerEl.querySelectorAll(":scope > .suggestions, :scope > .near-misses, :scope > .data-flow")
+      .forEach((el) => el.remove());
+    const holder = answerEl.querySelector(":scope > .answer-actions");
+    const insert = (node) => {
+      if (holder && holder.parentNode === answerEl) answerEl.insertBefore(node, holder);
+      else answerEl.appendChild(node);
+    };
+
+    const suggestions = Array.isArray(turn.suggestions) ? turn.suggestions : [];
+    if (suggestions.length) {
+      const box = document.createElement("div");
+      box.className = "suggestions";
+      box.innerHTML = "<span>继续追问</span>" + suggestions.map((text) =>
+        '<button type="button" class="suggestion-chip">' + esc(text) + "</button>"
+      ).join("");
+      insert(box);
+    }
+
+    if (Array.isArray(turn.nearMisses) && turn.nearMisses.length) {
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = nearMissesHtml(turn.nearMisses);
+      const node = wrapper.firstElementChild;
+      if (node) insert(node);
+    }
+
+    const flow = dataFlowText(turn);
+    if (flow) {
+      const el = document.createElement("div");
+      el.className = "data-flow";
+      el.textContent = flow;
+      insert(el);
+    }
+  }
+
+  function renderAnswerActions(answerEl, turn) {
+    if (!answerEl || !turn) return;
+    let holder = answerEl.querySelector(":scope > .answer-actions");
+    if (!holder) {
+      holder = document.createElement("div");
+      holder.className = "answer-actions";
+      answerEl.appendChild(holder);
+    }
+    holder.setAttribute("data-turn-id", turn.id);
+    const active = turn.feedback || "";
+    const reasons = active === "down"
+      ? '<div class="feedback-reasons"><span>哪里不对？</span>' +
+        FEEDBACK_REASONS.map((name) =>
+          '<button type="button" class="reason-chip' +
+            (turn.feedbackReason === name ? " on" : "") +
+            '" data-reason="' + esc(name) + '">' + esc(name) + "</button>"
+        ).join("") + "</div>" +
+        '<div class="correction-prompt">' +
+          "<span>答案不准确？把正确答案写进知识库，下次回答会优先参考。</span>" +
+          '<button type="button" class="answer-act" data-action="correct">写一条纠错</button>' +
+        "</div>"
+      : "";
+    holder.innerHTML =
+      '<div class="answer-acts">' +
+        '<button type="button" class="answer-act' + (active === "up" ? " on" : "") +
+          '" data-feedback="up" aria-pressed="' + (active === "up") + '" title="回答有帮助">' +
+          ACT_ICONS.up + "<span>有用</span></button>" +
+        '<button type="button" class="answer-act' + (active === "down" ? " on" : "") +
+          '" data-feedback="down" aria-pressed="' + (active === "down") + '" title="回答没帮助">' +
+          ACT_ICONS.down + "<span>没用</span></button>" +
+        '<button type="button" class="answer-act" data-action="copy" title="复制回答原文（含 mermaid 源码和引用编号）">' +
+          ACT_ICONS.copy + "<span>复制</span></button>" +
+        '<button type="button" class="answer-act" data-action="note" title="把问题和回答存为笔记加入资料架">' +
+          ACT_ICONS.note + "<span>存为笔记</span></button>" +
+        '<button type="button" class="answer-act" data-action="retry" title="用原问题和之前的历史重新生成">' +
+          ACT_ICONS.retry + "<span>重试</span></button>" +
+        '<span class="answer-act-note"></span>' +
+      "</div>" + reasons;
+    // 确保操作区始终在回答最底部
+    answerEl.appendChild(holder);
+  }
+
+  function feedbackPayload(turn, verdict, reason) {
+    return {
+      turn_id: turn.id || "",
+      session_id: activeSessionId || "",
+      verdict: verdict,
+      reason: reason || "",
+      question: String(turn.question || "").slice(0, 2000),
+      answer: String(turn.answer || "").slice(0, 8000),
+      standalone_query: String(turn.standalone || "").slice(0, 500),
+      citations: (turn.citations || []).slice(0, 20).map((c) => ({
+        source: c.source || "",
+        title: c.title || "",
+        chunk_index: Number(c.chunk_index) || 0,
+      })),
+      model: (llmConfig && llmConfig.model) || "",
+    };
+  }
+
+  async function sendFeedback(turn, verdict, reason) {
+    const holder = answerActionsFor(turn.id);
+    const status = holder && holder.querySelector(".answer-act-note");
+    if (status) status.textContent = "正在保存反馈…";
+    try {
+      await api("/feedback", {
+        method: "POST",
+        body: JSON.stringify(feedbackPayload(turn, verdict, reason)),
+      });
+      if (status) status.textContent = "已记录反馈";
+      if (verdict === "down") loadFeedback();
+    } catch (err) {
+      if (status) status.textContent = err.message || "反馈保存失败";
+    }
+  }
+
+  function setTurnFeedback(turn, verdict, reason) {
+    turn.feedback = verdict;
+    turn.feedbackReason = verdict === "down" ? (reason || "") : "";
+    saveTurns();
+    const holder = answerActionsFor(turn.id);
+    const answerEl = holder && holder.closest(".answer");
+    if (answerEl) renderAnswerActions(answerEl, turn);
+  }
+
+  function saveTurns() {
+    if (!turns.length) return;
+    let session = sessions.find((item) => item.id === activeSessionId);
+    if (!session) {
+      activeSessionId = makeSessionId();
+      session = {
+        id: activeSessionId,
+        title: (turns[0].question || "新对话").trim().slice(0, 40) || "新对话",
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        turns: [],
+      };
+      sessions.unshift(session);
+      rememberActiveSession(activeSessionId);
+    }
+    session.turns = turns.slice(-MAX_TURNS);
+    session.updatedAt = Date.now();
+    if (!session.title) {
+      session.title = (turns[0].question || "新对话").trim().slice(0, 40) || "新对话";
+    }
+    sessions = [session, ...sessions.filter((item) => item.id !== session.id)].slice(0, 30);
+    cacheSessions();
+    persistSession(session);
+    renderHistory();
+  }
+
+  function loadTurns() {
+    try {
+      return normalizeTurns(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function applyResultToTurn(turn, result, resetFeedback) {
+    turn.answer = result.raw || "";
+    turn.citations = Array.isArray(result.citations) ? result.citations : [];
+    turn.standalone = result.standalone || "";
+    turn.stopped = !!result.stopped;
+    turn.mode = result.mode || "";
+    turn.model = result.model || "";
+    turn.contextChars = Number(result.contextChars) || 0;
+    turn.suggestions = Array.isArray(result.suggestions) ? result.suggestions : [];
+    turn.nearMisses = Array.isArray(result.nearMisses) ? result.nearMisses : [];
+    if (resetFeedback) {
+      turn.feedback = "";
+      turn.feedbackReason = "";
+    }
+  }
+
+  function addTurn(question, result) {
+    const turn = {
+      id: makeTurnId(),
+      question: question,
+      answer: result.raw || "",
+      citations: Array.isArray(result.citations) ? result.citations : [],
+      standalone: result.standalone || "",
+      stopped: !!result.stopped,
+      feedback: "",
+      feedbackReason: "",
+      mode: result.mode || "",
+      model: result.model || "",
+      contextChars: Number(result.contextChars) || 0,
+      suggestions: Array.isArray(result.suggestions) ? result.suggestions : [],
+      nearMisses: Array.isArray(result.nearMisses) ? result.nearMisses : [],
+    };
+    turns.push(turn);
+    if (turns.length > MAX_TURNS) turns = turns.slice(-MAX_TURNS);
+
+    history.push({ role: "user", content: question });
+    history.push({ role: "assistant", content: turn.answer });
+    if (history.length > MAX_TURNS * 2) history = history.slice(-MAX_TURNS * 2);
+    saveTurns();
+    return turn;
+  }
+
+  async function restoreTurns() {
+    const local = readStoredSessions();
+    let synced = false;
+    try { synced = localStorage.getItem(SESSION_SYNC_KEY) === "1"; } catch (e) { /* 存储不可用 */ }
+
+    let remote = null;
+    try {
+      const data = await api("/sessions");
+      if (Array.isArray(data)) remote = normalizeSessions(data);
+    } catch (err) {
+      remote = null;
+    }
+
+    if (remote) {
+      const map = new Map();
+      for (const item of remote) map.set(item.id, item);
+      for (const item of local) {
+        const serverItem = map.get(item.id);
+        if (!serverItem) {
+          // 首次接入服务端时把本浏览器已有会话迁上去；已同步过则以服务端为准，
+          // 避免把别的浏览器里已经删掉的会话又复活
+          if (!synced) {
+            map.set(item.id, item);
+            persistSession(item);
+          }
+        } else if (item.updatedAt > serverItem.updatedAt) {
+          map.set(item.id, item);
+          persistSession(item);
+        }
+      }
+      sessions = Array.from(map.values())
+        .sort((a, b) => b.updatedAt - a.updatedAt)
+        .slice(0, 30);
+      try { localStorage.setItem(SESSION_SYNC_KEY, "1"); } catch (e) { /* 存储不可用 */ }
+    } else {
+      sessions = local;
+    }
+    cacheSessions();
+
+    let savedId = "";
+    try { savedId = localStorage.getItem(ACTIVE_SESSION_KEY) || ""; } catch (e) { /* 存储不可用 */ }
+    const active = sessions.find((item) => item.id === savedId) || sessions[0];
+    if (!active) {
+      activeSessionId = "";
+      turns = [];
+      renderWelcome();
+      renderHistory();
+      return;
+    }
+    activeSessionId = active.id;
+    rememberActiveSession(active.id);
+    turns = normalizeTurns(active.turns);
+    renderCurrentTurns();
+    renderHistory();
+  }
+
+  async function readSSE(response, handlers) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+
+      let boundary;
+      while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+        const block = buffer.slice(0, boundary);
+        buffer = buffer.slice(boundary + 2);
+
+        let eventName = "message";
+        const dataLines = [];
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event:")) eventName = line.slice(6).trim();
+          else if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
+        }
+        if (!dataLines.length) continue;
+
+        let payload;
+        try { payload = JSON.parse(dataLines.join("\n")); } catch (e) { continue; }
+
+        if (eventName === "meta" && handlers.meta) handlers.meta(payload);
+        else if (eventName === "mode" && handlers.mode) handlers.mode(payload);
+        else if (eventName === "delta" && handlers.delta) handlers.delta(payload.text || "");
+        else if (eventName === "error" && handlers.error) {
+          handlers.error(new Error(payload.message || "生成失败"));
+        } else if (eventName === "done" && handlers.done) handlers.done(payload);
+      }
+    }
+  }
+
+  async function streamAnswer(question, pending, historyMessages, options) {
+    options = options || {};
+    let answer = null;
+    let citations = [];
+    let standalone = "";
+    let raw = "";
+    let mode = "";
+    let model = "";
+    let contextChars = 0;
+    let suggestions = [];
+    let nearMisses = [];
+    let renderTimer = 0;
+    let lastRender = 0;
+    let streamError = null;
+    let aborted = false;
+    const RENDER_INTERVAL = 100;
+    const controller = new AbortController();
+    activeController = controller;
+    const body = {
+      question: question,
+      use_rerank: true,
+      history: (historyMessages || []).slice(-10),
+    };
+    if (options.sources && options.sources.length) body.sources = options.sources;
+
+    try {
+      const response = await fetch("/api/chat/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        let data = {};
+        try { data = await response.json(); } catch (e) { /* 非 JSON 响应 */ }
+        const detail = typeof data.detail === "string" ? data.detail : "请求失败（" + response.status + "）";
+        throw new Error(detail);
+      }
+      if (!response.body) throw new Error("当前浏览器不支持流式响应。");
+
+      const schedule = () => {
+        if (renderTimer) return;
+        const wait = Math.max(0, RENDER_INTERVAL - (performance.now() - lastRender));
+        renderTimer = setTimeout(() => {
+          renderTimer = 0;
+          lastRender = performance.now();
+          if (!answer) return;
+          const stick = isNearBottom();
+          answer.body.innerHTML = renderMarkdown(raw, citations.length);
+          if (stick) scrollToBottom();
+        }, wait);
+      };
+
+      await readSSE(response, {
+        meta(payload) {
+          citations = payload.citations || [];
+          standalone = payload.standalone_query || "";
+          mode = payload.mode || "llm";
+          model = payload.model || "";
+          contextChars = Number(payload.context_chars) || 0;
+          suggestions = Array.isArray(payload.suggestions) ? payload.suggestions : [];
+          nearMisses = Array.isArray(payload.near_misses) ? payload.near_misses : [];
+          renderSourceSummary(citations);
+          const label = pending.querySelector(".thinking");
+          if (label) label.textContent = "正在组织回答…";
+        },
+        mode(payload) {
+          if (payload && payload.mode) mode = payload.mode;
+          if (payload && payload.model !== undefined) model = payload.model || "";
+        },
+        delta(text) {
+          if (!answer) {
+            answer = createStreamingAnswer(citations, standalone, question, pending);
+          }
+          raw += text;
+          schedule();
+        },
+        error(err) {
+          streamError = err;
+        },
+        done(payload) {
+          if (payload && typeof payload.took_ms === "number") setLatency(payload.took_ms);
+        },
+      });
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        aborted = true;
+      } else {
+        if (answer && answer.el && answer.el.parentNode) answer.el.remove();
+        throw err;
+      }
+    } finally {
+      if (activeController === controller) activeController = null;
+    }
+
+    if (renderTimer) {
+      clearTimeout(renderTimer);
+      renderTimer = 0;
+    }
+    if (pending.parentNode) pending.remove();
+    if (answer) {
+      answer.body.classList.remove("streaming");
+      answer.body.innerHTML = renderMarkdown(raw, citations.length);
+      hydrateMermaid(answer.body);
+    }
+
+    if (streamError) {
+      if (answer && answer.el && answer.el.parentNode) answer.el.remove();
+      throw streamError;
+    }
+
+    return {
+      aborted: aborted,
+      hasContent: !!raw.trim(),
+      raw: raw,
+      citations: citations,
+      standalone: standalone,
+      mode: mode,
+      model: model,
+      contextChars: contextChars,
+      suggestions: suggestions,
+      nearMisses: nearMisses,
+      answerEl: answer ? answer.el : null,
+    };
+  }
+
+  function finalizeAnswerView(answerEl, turn) {
+    if (!answerEl || !turn) return;
+    const bodyEl = answerEl.querySelector(":scope > .answer-body");
+    if (turn.stopped && bodyEl) {
+      const note = document.createElement("p");
+      note.className = "rewrite-note";
+      note.textContent = "已停止生成。";
+      bodyEl.insertAdjacentElement("afterend", note);
+    }
+    if (turn.mode === "llm" && turn.citations.length
+        && !hasValidCitation(turn.answer, turn.citations.length)
+        && turn.answer.indexOf("没有找到相关内容") === -1) {
+      const hint = document.createElement("p");
+      hint.className = "rewrite-note";
+      hint.textContent = "本次回答未标注引用，请结合下方来源核对。";
+      if (bodyEl) bodyEl.insertAdjacentElement("afterend", hint);
+    }
+    renderTurnExtras(answerEl, turn);
+    renderAnswerActions(answerEl, turn);
+  }
+
+  async function ask(question) {
+    setBusy(true);
+    addQuestion(question);
+    const pending = addThinking();
+    stopBtn.hidden = false;
+    const requestHistory = history.slice(-10);
+    const sources = currentScopeSources();
+    let result = null;
+
+    try {
+      result = await streamAnswer(question, pending, requestHistory, { sources: sources });
+      if (result.aborted && !result.hasContent) {
+        if (result.answerEl) result.answerEl.remove();
+        addNotice("已停止生成。");
+        return;
+      }
+      if (!result.raw.trim()) throw new Error("模型没有返回内容。");
+      result.stopped = result.aborted;
+      const turn = addTurn(question, result);
+      if (result.answerEl) finalizeAnswerView(result.answerEl, turn);
+    } catch (err) {
+      pending.remove();
+      if (result && result.answerEl) result.answerEl.remove();
+      addNotice(err.message || "请求失败，请稍后重试。");
+    } finally {
+      stopBtn.hidden = true;
+      activeController = null;
+      setBusy(false);
+      input.focus();
+    }
+  }
+
+  async function retryTurn(turnId) {
+    if (busy) return;
+    const idx = turns.findIndex((item) => item.id === turnId);
+    if (idx < 0) return;
+    const turn = turns[idx];
+    const holder = answerActionsFor(turnId);
+    const oldEl = holder && holder.closest(".answer");
+    const pending = document.createElement("div");
+    pending.className = "answer";
+    pending.innerHTML = '<span class="thinking">正在重新翻资料…</span>';
+    if (oldEl && oldEl.parentNode) oldEl.replaceWith(pending);
+    else thread.appendChild(pending);
+
+    setBusy(true);
+    stopBtn.hidden = false;
+    const priorHistory = [];
+    for (let i = 0; i < idx; i++) {
+      priorHistory.push({ role: "user", content: turns[i].question });
+      priorHistory.push({ role: "assistant", content: turns[i].answer });
+    }
+    const sources = currentScopeSources();
+    let result = null;
+
+    try {
+      result = await streamAnswer(turn.question, pending, priorHistory, { sources: sources });
+      if (result.aborted && !result.hasContent) {
+        renderCurrentTurns();
+        return;
+      }
+      if (!result.raw.trim()) throw new Error("模型没有返回内容。");
+      result.stopped = result.aborted;
+      applyResultToTurn(turn, result, true);
+      rebuildHistory();
+      saveTurns();
+      if (result.answerEl) finalizeAnswerView(result.answerEl, turn);
+    } catch (err) {
+      pending.remove();
+      renderCurrentTurns();
+      addNotice("重试失败：" + (err.message || "请稍后再试。"));
+    } finally {
+      stopBtn.hidden = true;
+      activeController = null;
+      setBusy(false);
+      input.focus();
+    }
+  }
+
+  function showToast(text) {
+    if (!toast) return;
+    toast.textContent = text;
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+      toastTimer = 0;
+    }, 3200);
+  }
+
+  function buildNoteMarkdown(turn, title) {
+    const lines = [];
+    lines.push("# " + title);
+    lines.push("");
+    lines.push("## 问题");
+    lines.push("");
+    lines.push(String(turn.question || "").trim());
+    lines.push("");
+    lines.push("## 回答");
+    lines.push("");
+    lines.push(String(turn.answer || "").trim());
+    const cites = Array.isArray(turn.citations) ? turn.citations : [];
+    if (cites.length) {
+      lines.push("");
+      lines.push("## 引用资料");
+      lines.push("");
+      cites.forEach((item, index) => {
+        const name = item.title || item.source || "未命名文档";
+        lines.push("[" + (index + 1) + "] 《" + name + "》 · " + (item.source || "") +
+          " · 第 " + ((Number(item.chunk_index) || 0) + 1) + " 段");
+      });
+    }
+    return lines.join("\n") + "\n";
+  }
+
+  async function copyAnswer(turn) {
+    const text = String(turn.answer || "");
+    const holder = answerActionsFor(turn.id);
+    const status = holder && holder.querySelector(".answer-act-note");
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      if (status) status.textContent = "已复制回答";
+      showToast("已复制回答（保留 mermaid 源码和引用编号）");
+    } catch (err) {
+      addNotice("复制失败，请手动选择文本复制。");
+    }
+  }
+
+  composer.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question || busy) return;
+    input.value = "";
+    autoGrow();
+    ask(question);
+  });
+
+  input.addEventListener("input", () => {
+    autoGrow();
+    sendBtn.disabled = busy || !input.value.trim();
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+      event.preventDefault();
+      composer.requestSubmit();
+    }
+  });
+
+  resetBtn.addEventListener("click", resetThread);
+  newChatBtn.addEventListener("click", resetThread);
+  historyList.addEventListener("click", (event) => {
+    if (event.target.closest(".history-rename-input")) return;
+    const rename = event.target.closest(".history-rename");
+    if (rename) {
+      event.stopPropagation();
+      startRenameSession(rename.getAttribute("data-id"));
+      return;
+    }
+    const del = event.target.closest(".history-del");
+    if (del) {
+      event.stopPropagation();
+      deleteSession(del.getAttribute("data-id"));
+      return;
+    }
+    const open = event.target.closest(".history-open");
+    if (open) openSession(open.getAttribute("data-id"));
+  });
+  historySearch.addEventListener("input", () => {
+    historyQuery = historySearch.value || "";
+    renderHistory();
+  });
+  stopBtn.addEventListener("click", () => {
+    if (activeController) activeController.abort();
+  });
+
+  // 点击正文里的 [n] 定位到对应依据
+  document.addEventListener("click", (event) => {
+    const cite = event.target.closest(".cite");
+    if (!cite) return;
+    const no = cite.getAttribute("data-cite");
+    const answer = cite.closest(".answer");
+    const source = answer && answer.querySelector('.source[data-no="' + no + '"]');
+    if (source) {
+      source.open = true;
+      source.classList.add("is-open");
+      source.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  });
+
+  // 回答底部：有用/没用、复制/笔记/重试、差评原因、推荐追问、无结果兜底
+  thread.addEventListener("click", (event) => {
+    const suggestion = event.target.closest(".suggestion-chip");
+    if (suggestion) {
+      if (busy) return;
+      const text = suggestion.textContent.trim();
+      if (!text) return;
+      input.value = text;
+      autoGrow();
+      sendBtn.disabled = false;
+      composer.requestSubmit();
+      return;
+    }
+    const resultAction = event.target.closest("[data-result-action]");
+    if (resultAction) {
+      const action = resultAction.getAttribute("data-result-action");
+      if (action === "upload") openFilePicker();
+      else if (action === "refocus") {
+        input.focus();
+        input.select();
+      }
+      return;
+    }
+    const act = event.target.closest(".answer-act");
+    if (act) {
+      const holder = act.closest(".answer-actions");
+      const turn = findTurn(holder && holder.getAttribute("data-turn-id"));
+      if (!turn) return;
+      const action = act.getAttribute("data-action");
+      if (action === "copy") {
+        copyAnswer(turn);
+        return;
+      }
+      if (action === "note") {
+        openNoteModal(turn);
+        return;
+      }
+      if (action === "retry") {
+        retryTurn(turn.id);
+        return;
+      }
+      if (action === "correct") {
+        openCorrectionFromTurn(turn);
+        return;
+      }
+      const verdict = act.getAttribute("data-feedback");
+      if (verdict === "up") {
+        if (turn.feedback === "up") return;
+        setTurnFeedback(turn, "up", "");
+        sendFeedback(turn, "up", "");
+        return;
+      }
+      if (verdict === "down") {
+        if (turn.feedback === "down") return;
+        setTurnFeedback(turn, "down", "");
+        sendFeedback(turn, "down", "");
+      }
+      return;
+    }
+    const chip = event.target.closest(".reason-chip");
+    if (chip) {
+      const holder = chip.closest(".answer-actions");
+      const turn = findTurn(holder && holder.getAttribute("data-turn-id"));
+      if (!turn) return;
+      const reason = chip.getAttribute("data-reason") || "";
+      if (turn.feedback === "down" && turn.feedbackReason === reason) return;
+      setTurnFeedback(turn, "down", reason);
+      sendFeedback(turn, "down", reason);
+    }
+  });
+
+  // ---------- 待改进与纠错 ----------
+  function formatFeedbackTime(ts) {
+    const raw = String(ts || "").trim();
+    if (!raw) return "";
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return raw;
+    const pad = (n) => String(n).padStart(2, "0");
+    return (date.getMonth() + 1) + "/" + date.getDate() + " " +
+      pad(date.getHours()) + ":" + pad(date.getMinutes());
+  }
+
+  function updatePendingBadge() {
+    if (!pendingBadge) return;
+    const count = pendingFeedback.length;
+    if (count > 0) {
+      pendingBadge.hidden = false;
+      pendingBadge.textContent = count > 99 ? "99+" : String(count);
+    } else {
+      pendingBadge.hidden = true;
+      pendingBadge.textContent = "";
+    }
+  }
+
+  function renderPending() {
+    if (!pendingList) return;
+    if (!pendingFeedback.length) {
+      pendingList.innerHTML = '<li class="pending-empty">没有待改进的问题。<br>点踩的回答会出现在这里。</li>';
+      return;
+    }
+    pendingList.innerHTML = pendingFeedback.map((item, index) => {
+      const reason = item.reason
+        ? '<span class="pending-reason">' + esc(item.reason) + "</span>"
+        : "";
+      return '<li class="pending-item" data-index="' + index + '">' +
+        '<div class="pending-top"><span class="pending-q">' +
+          esc(item.question || "（无问题）") + "</span>" + reason + "</div>" +
+        '<div class="pending-meta"><span>点踩</span><span>' +
+          esc(formatFeedbackTime(item.ts)) + "</span></div>" +
+        '<div class="pending-acts">' +
+          '<button type="button" class="pending-act" data-pending-action="upload">补充资料</button>' +
+          '<button type="button" class="pending-act" data-pending-action="correct">写纠错</button>' +
+          '<button type="button" class="pending-act" data-pending-action="ignore">忽略</button>' +
+        "</div>" +
+      "</li>";
+    }).join("");
+  }
+
+  async function loadFeedback() {
+    try {
+      const data = await api("/feedback");
+      pendingFeedback = Array.isArray(data.items) ? data.items : [];
+    } catch (err) {
+      pendingFeedback = [];
+    }
+    renderPending();
+    updatePendingBadge();
+  }
+
+  async function resolveFeedback(turnId, status) {
+    if (!turnId) return;
+    try {
+      await api("/feedback/resolve", {
+        method: "POST",
+        body: JSON.stringify({ turn_id: turnId, status: status }),
+      });
+      if (status === "ignored") showToast("已忽略这条待改进");
+      await loadFeedback();
+    } catch (err) {
+      showToast("更新待改进状态失败：" + (err.message || "请稍后再试。"));
+    }
+  }
+
+  pendingList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-pending-action]");
+    if (!button) return;
+    const itemEl = button.closest(".pending-item");
+    const index = Number(itemEl && itemEl.getAttribute("data-index"));
+    const item = pendingFeedback[index];
+    if (!item) return;
+    const action = button.getAttribute("data-pending-action");
+    if (action === "upload") {
+      openFilePicker();
+      return;
+    }
+    if (action === "correct") {
+      openCorrection({
+        question: item.question || "",
+        turnId: item.turn_id || "",
+        sessionId: item.session_id || "",
+      });
+      return;
+    }
+    if (action === "ignore") {
+      button.disabled = true;
+      resolveFeedback(item.turn_id, "ignored").finally(() => { button.disabled = false; });
+    }
+  });
+
+  // ---------- 写纠错弹窗 ----------
+  function openCorrection(context) {
+    context = context || {};
+    correctionCtx = {
+      turnId: context.turnId || "",
+      sessionId: context.sessionId || "",
+    };
+    correctionQuestion.value = context.question || "";
+    correctionAnswer.value = context.answer || "";
+    correctionNote.value = context.note || "";
+    correctionStatus.textContent = "";
+    correctionStatus.className = "form-status";
+    correctionModal.hidden = false;
+    document.body.classList.add("modal-open");
+    setTimeout(() => {
+      if (correctionAnswer.value) correctionNote.focus();
+      else correctionAnswer.focus();
+    }, 60);
+  }
+
+  function openCorrectionFromTurn(turn) {
+    if (!turn) return;
+    openCorrection({
+      question: turn.question || "",
+      turnId: turn.id || "",
+      sessionId: activeSessionId || "",
+    });
+  }
+
+  function closeCorrection() {
+    correctionModal.hidden = true;
+    correctionCtx = { turnId: "", sessionId: "" };
+    const anyOpen = !settingsModal.hidden || !docModal.hidden || !shelfModal.hidden
+      || !noteModal.hidden || !confirmModal.hidden;
+    if (!anyOpen) document.body.classList.remove("modal-open");
+  }
+
+  function setCorrectionBusy(value) {
+    correctionSave.disabled = value;
+    correctionQuestion.disabled = value;
+    correctionAnswer.disabled = value;
+    correctionNote.disabled = value;
+  }
+
+  async function saveCorrection() {
+    const question = correctionQuestion.value.trim();
+    const answer = correctionAnswer.value.trim();
+    const note = correctionNote.value.trim();
+    if (!question) {
+      correctionStatus.textContent = "请填写问题";
+      correctionStatus.className = "form-status err";
+      correctionQuestion.focus();
+      return;
+    }
+    if (!answer) {
+      correctionStatus.textContent = "请填写标准答案";
+      correctionStatus.className = "form-status err";
+      correctionAnswer.focus();
+      return;
+    }
+    setCorrectionBusy(true);
+    correctionStatus.textContent = "正在写入纠错并建立索引…";
+    correctionStatus.className = "form-status";
+    try {
+      const payload = { question: question, answer: answer, note: note };
+      if (correctionCtx.turnId) payload.turn_id = correctionCtx.turnId;
+      const data = await api("/corrections", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      closeCorrection();
+      await Promise.all([loadFeedback(), loadDocuments(), loadHealth()]);
+      const chunks = data.ingest ? Number(data.ingest.chunks) || 0 : 0;
+      showToast("纠错已入库：" + (data.title || data.source || "") +
+        (chunks ? "（" + chunks + " 段）" : ""));
+    } catch (err) {
+      correctionStatus.textContent = err.message || "保存失败";
+      correctionStatus.className = "form-status err";
+    } finally {
+      setCorrectionBusy(false);
+    }
+  }
+
+  // ---------- 存为笔记弹窗 ----------
+  function openNoteModal(turn) {
+    if (!turn) return;
+    noteTurn = turn;
+    const title = String(turn.question || "笔记").trim().slice(0, 40) || "笔记";
+    noteTitleInput.value = title;
+    noteStatus.textContent = "";
+    noteStatus.className = "form-status";
+    noteModal.hidden = false;
+    document.body.classList.add("modal-open");
+    setTimeout(() => {
+      noteTitleInput.focus();
+      noteTitleInput.select();
+    }, 60);
+  }
+
+  function closeNoteModal() {
+    noteModal.hidden = true;
+    noteTurn = null;
+    const anyOpen = !settingsModal.hidden || !docModal.hidden || !shelfModal.hidden
+      || !correctionModal.hidden || !confirmModal.hidden;
+    if (!anyOpen) document.body.classList.remove("modal-open");
+  }
+
+  function setNoteBusy(value) {
+    noteSave.disabled = value;
+    noteTitleInput.disabled = value;
+  }
+
+  async function saveNote() {
+    if (!noteTurn) return;
+    const title = noteTitleInput.value.trim();
+    if (!title) {
+      noteStatus.textContent = "请填写笔记标题";
+      noteStatus.className = "form-status err";
+      noteTitleInput.focus();
+      return;
+    }
+    setNoteBusy(true);
+    noteStatus.textContent = "正在保存并入库…";
+    noteStatus.className = "form-status";
+    try {
+      const content = buildNoteMarkdown(noteTurn, title);
+      const data = await api("/notes", {
+        method: "POST",
+        body: JSON.stringify({ title: title, content: content }),
+      });
+      closeNoteModal();
+      await Promise.all([loadDocuments(), loadHealth()]);
+      const chunks = data.ingest ? Number(data.ingest.chunks) || 0 : 0;
+      showToast("已存为笔记并加入资料架：" + (data.source || title) +
+        (chunks ? "（" + chunks + " 段）" : ""));
+    } catch (err) {
+      noteStatus.textContent = err.message || "保存失败";
+      noteStatus.className = "form-status err";
+    } finally {
+      setNoteBusy(false);
+    }
+  }
+
+  // ---------- 检索范围 ----------
+  function updateScopeHint() {
+    if (!scopeHint) return;
+    if (scopeValue === "all") scopeHint.textContent = "";
+    else if (scopeValue.indexOf("doc:") === 0) scopeHint.textContent = "只在这一篇资料里检索";
+    else scopeHint.textContent = "只在该模块的资料里检索";
+  }
+
+  function renderScopeOptions(extraDocSource) {
+    if (!scopeSelect) return;
+    const docSource = extraDocSource || scopeDocSource;
+    const names = moduleNames();
+    let html = '<option value="all">全部资料</option>';
+    for (const name of names) {
+      const count = documents.filter((doc) => (doc.module || "其他") === name).length;
+      if (!count) continue;
+      html += '<option value="module:' + esc(name) + '">' + esc(name) +
+        "（" + count + " 份）</option>";
+    }
+    if (docSource) {
+      const doc = documents.find((item) => item.source === docSource);
+      if (doc) {
+        html += '<option value="doc:' + esc(docSource) + '">仅《' +
+          esc(doc.title || doc.source) + "》</option>";
+      }
+    }
+    scopeSelect.innerHTML = html;
+    const exists = Array.from(scopeSelect.options).some((opt) => opt.value === scopeValue);
+    if (!exists) {
+      scopeValue = "all";
+      scopeDocSource = "";
+    }
+    scopeSelect.value = scopeValue;
+    updateScopeHint();
+  }
+
+  function currentScopeSources() {
+    if (!scopeValue || scopeValue === "all") return null;
+    if (scopeValue.indexOf("doc:") === 0) {
+      const source = scopeValue.slice(4);
+      return documents.some((doc) => doc.source === source) ? [source] : null;
+    }
+    if (scopeValue.indexOf("module:") === 0) {
+      const name = scopeValue.slice(7);
+      const sources = documents
+        .filter((doc) => (doc.module || "其他") === name)
+        .map((doc) => doc.source);
+      return sources.length ? sources : null;
+    }
+    return null;
+  }
+
+  function setScopeDoc(source) {
+    if (!source) return;
+    const doc = documents.find((item) => item.source === source);
+    if (!doc) return;
+    scopeDocSource = source;
+    scopeValue = "doc:" + source;
+    renderScopeOptions(source);
+    scopeSelect.value = scopeValue;
+    updateScopeHint();
+  }
+
+  scopeSelect.addEventListener("change", () => {
+    scopeValue = scopeSelect.value || "all";
+    if (scopeValue.indexOf("doc:") === 0) scopeDocSource = scopeValue.slice(4);
+    else scopeDocSource = "";
+    updateScopeHint();
+  });
+
+  // ---------- 资料架 ----------
+  // ---------- 资料架 ----------
+  function groupDocuments(list) {
+    const groups = new Map();
+    for (const doc of list) {
+      const name = doc.module || "其他";
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(doc);
+    }
+    const known = MODULE_ORDER.filter((name) => groups.has(name));
+    const custom = Array.from(groups.keys())
+      .filter((name) => !MODULE_ORDER.includes(name))
+      .sort();
+    return [...known, ...custom].map((name) => ({ name, docs: groups.get(name) }));
+  }
+
+  function isNarrowLayout() {
+    return window.matchMedia("(max-width: 860px)").matches;
+  }
+
+  function setSidePanel(name) {
+    sidePanel = name || "";
+    const hasPanel = !!sidePanel;
+    app.classList.toggle("side-hidden", !hasPanel);
+    side.classList.toggle("mobile-open", hasPanel);
+    docsPanel.hidden = sidePanel !== "docs";
+    historyPanel.hidden = sidePanel !== "history";
+    pendingPanel.hidden = sidePanel !== "pending";
+    railChat.classList.toggle("on", !hasPanel);
+    railDocs.classList.toggle("on", sidePanel === "docs");
+    railHistory.classList.toggle("on", sidePanel === "history");
+    railPending.classList.toggle("on", sidePanel === "pending");
+    if (sidePanel === "history") renderHistory();
+    if (sidePanel === "pending") {
+      renderPending();
+      loadFeedback();
+    }
+  }
+
+  function toggleSidePanel(name) {
+    setSidePanel(sidePanel === name ? "" : name);
+  }
+
+  function openShelf() {
+    renderShelf();
+    shelfModal.hidden = false;
+    document.body.classList.add("modal-open");
+  }
+
+  function closeShelf() {
+    shelfModal.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+
+  function renderShelf() {
+    shelfNote.textContent = documents.length + " 份资料";
+    if (!documents.length) {
+      shelfList.innerHTML = '<div class="shelf-empty">还没有资料，先上传一份。</div>';
+      return;
+    }
+    shelfList.innerHTML = groupDocuments(documents).map((group) =>
+      '<section class="shelf-module">' +
+        '<div class="shelf-module-head"><span>' + esc(group.name) +
+          "</span><em>" + group.docs.length + " 份</em></div>" +
+        group.docs.map((doc) =>
+          '<button type="button" class="shelf-item" data-source="' + esc(doc.source) + '">' +
+            '<span class="shelf-dot"></span>' +
+            '<span class="shelf-main"><b>' + esc(doc.title || doc.source) + "</b>" +
+              "<small>" + esc(doc.source) + " · " + doc.chunks + " 段</small></span>" +
+            '<span class="shelf-arrow">›</span>' +
+          "</button>"
+        ).join("") +
+      "</section>"
+    ).join("");
+  }
+
+  function moduleNames() {
+    const names = [...MODULE_ORDER];
+    for (const doc of documents) {
+      const name = doc.module || "其他";
+      if (!names.includes(name)) names.push(name);
+    }
+    return names;
+  }
+
+  function fillModuleSelect(module, auto) {
+    const names = moduleNames();
+    if (module && !names.includes(module)) names.push(module);
+    docModuleSelect.innerHTML = '<option value="__auto__">自动归类</option>' +
+      names.map((name) => '<option value="' + esc(name) + '">' + esc(name) + "</option>").join("") +
+      '<option value="__new__">＋ 新建模块…</option>';
+    docModuleSelect.value = auto ? "__auto__" : (module || "其他");
+    docModuleNote.textContent = auto ? "当前为自动归类" : "已手动归类";
+    docModuleNote.className = "";
+  }
+
+  async function saveDocModule() {
+    if (!previewSource) return;
+    const value = docModuleSelect.value;
+    if (value === "__new__") {
+      docModuleNote.textContent = "请先选择或新建模块";
+      docModuleNote.className = "err";
+      return;
+    }
+    const module = value === "__auto__" ? null : value;
+    docModuleSave.disabled = true;
+    docModuleNote.textContent = "保存中…";
+    docModuleNote.className = "";
+    try {
+      const data = await api("/documents/module", {
+        method: "PUT",
+        body: JSON.stringify({ source: previewSource, module }),
+      });
+      const doc = documents.find((item) => item.source === previewSource);
+      if (doc) doc.module = data.module;
+      fillModuleSelect(data.module, data.module_auto);
+      docModuleNote.textContent = "已保存：" + data.module;
+      docModuleNote.className = "ok";
+      renderDocuments(documents);
+    } catch (err) {
+      docModuleNote.textContent = err.message || "保存失败";
+      docModuleNote.className = "err";
+    } finally {
+      docModuleSave.disabled = false;
+    }
+  }
+
+  async function openDocPreview(source) {
+    if (!source || busy) return;
+    closeShelf();
+    // 窄屏下侧栏是浮层，不收起会盖住预览正文
+    if (isNarrowLayout()) setSidePanel("");
+    previewSource = source;
+    activeSource = source;
+    document.querySelectorAll("#doc-list .doc").forEach((el) => {
+      el.classList.toggle("on", el.getAttribute("data-source") === source);
+    });
+    docTitle.textContent = "正在读取…";
+    docMeta.textContent = source;
+    docPreview.innerHTML = '<p class="muted">正在读取分段内容…</p>';
+    docModuleSelect.innerHTML = '<option>读取中…</option>';
+    docModuleSelect.disabled = true;
+    docModuleSave.disabled = true;
+    docModuleNote.textContent = "";
+    docModuleNote.className = "";
+    docModal.hidden = false;
+    document.body.classList.add("modal-open");
+
+    try {
+      const data = await api("/documents/preview?source=" + encodeURIComponent(source));
+      docTitle.textContent = data.title || data.source;
+      docMeta.textContent = data.source + " · " + data.chunks + " 段";
+      fillModuleSelect(data.module, data.module_auto);
+      docModuleSelect.disabled = false;
+      docModuleSave.disabled = false;
+      const note = data.chunks > data.items.length
+        ? '<p class="muted">共 ' + data.chunks + " 段，当前显示前 " + data.items.length + " 段。</p>"
+        : "";
+      docPreview.innerHTML = note + data.items.map((item) =>
+        '<article class="chunk"><div class="chunk-head"><span>第 ' +
+          (Number(item.chunk_index) + 1) + " 段</span><em>" +
+          esc(item.section || "") + "</em></div>" +
+          '<div class="chunk-body result-text">' + renderMarkdown(item.text, 0) + "</div></article>"
+      ).join("");
+      hydrateMermaid(docPreview);
+    } catch (err) {
+      docTitle.textContent = "读取失败";
+      docModuleNote.textContent = "无法读取模块";
+      docModuleNote.className = "err";
+      docPreview.innerHTML = '<p class="muted">' +
+        esc(err.message || "无法读取这份资料") + "</p>";
+    }
+  }
+
+  function closeDocPreview() {
+    docModal.hidden = true;
+    document.body.classList.remove("modal-open");
+    previewSource = "";
+  }
+
+  let confirmResolve = null;
+
+  function closeConfirm(result) {
+    if (!confirmResolve) return;
+    const resolve = confirmResolve;
+    confirmResolve = null;
+    confirmModal.hidden = true;
+    const anyOpen = !settingsModal.hidden || !docModal.hidden || !shelfModal.hidden;
+    if (!anyOpen) document.body.classList.remove("modal-open");
+    resolve(!!result);
+  }
+
+  function askConfirm(options) {
+    if (confirmResolve) closeConfirm(false);
+    confirmKicker.textContent = options.kicker || "DELETE DOCUMENT";
+    confirmTitle.textContent = options.title || "确认操作？";
+    confirmMessage.textContent = options.message || "";
+    confirmOk.textContent = options.okText || "确认删除";
+    const hasDoc = !!(options.docTitle || options.docMeta);
+    confirmDoc.hidden = !hasDoc;
+    confirmDocTitle.textContent = options.docTitle || "";
+    confirmDocMeta.textContent = options.docMeta || "";
+    confirmModal.hidden = false;
+    document.body.classList.add("modal-open");
+    // 默认焦点放在取消上，避免回车误删
+    confirmCancel.focus();
+    return new Promise((resolve) => { confirmResolve = resolve; });
+  }
+
+  async function deleteDocument(source) {
+    if (!source || busy) return false;
+    const doc = documents.find((item) => item.source === source);
+    const confirmed = await askConfirm({
+      title: "删除这份资料？",
+      message: "文件和本地索引里的全部片段会一并移除，删除后无法恢复。",
+      okText: "确认删除",
+      docTitle: (doc && doc.title) || source,
+      docMeta: source + (doc ? " · " + doc.chunks + " 段" : ""),
+    });
+    if (!confirmed || busy) return false;
+
+    setBusy(true);
+    ingestNote.className = "ingest-note";
+    ingestNote.textContent = "正在删除 " + source + "…";
+    try {
+      const result = await api(
+        "/documents?source=" + encodeURIComponent(source),
+        { method: "DELETE" }
+      );
+      ingestNote.textContent = "已删除 " + result.source + "，移除 " +
+        result.deleted_chunks + " 个片段" +
+        (result.file_deleted ? "。" : "（文件已不在磁盘上）。");
+      activeSource = "";
+      closeDocPreview();
+      await Promise.all([loadDocuments(), loadHealth()]);
+      return true;
+    } catch (err) {
+      ingestNote.className = "ingest-note error";
+      ingestNote.textContent = err.message || "删除失败。";
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function renderDocuments(docs) {
+    documents = docs;
+    const list = $("#doc-list");
+    $("#doc-count").textContent = docs.length + " 份";
+    const statDocs = $("#stat-docs");
+    if (statDocs) statDocs.textContent = docs.length;
+    renderScopeOptions();
+    if (!docs.length) {
+      list.innerHTML = '<li class="doc"><span class="doc-title">还没有资料</span>' +
+        '<span class="doc-meta">等待第一份笔记</span></li>';
+      if (!shelfModal.hidden) renderShelf();
+      return;
+    }
+    list.innerHTML = groupDocuments(docs).map((group) =>
+      '<li class="module-head"><span>' + esc(group.name) +
+        "</span><em>" + group.docs.length + "</em></li>" +
+      group.docs.map((doc) =>
+        '<li class="doc' + (doc.source === activeSource ? " on" : "") + '" data-source="' +
+          esc(doc.source) + '" title="查看 ' + esc(doc.title || doc.source) + '">' +
+          '<button type="button" class="doc-del" data-source="' + esc(doc.source) +
+            '" aria-label="删除 ' + esc(doc.title || doc.source) + '">×</button>' +
+          '<span class="doc-title">' + esc(doc.title || doc.source) + "</span>" +
+          '<span class="doc-meta">' + esc(doc.source) + " · " + doc.chunks + " 段</span>" +
+        "</li>"
+      ).join("")
+    ).join("");
+    if (!shelfModal.hidden) renderShelf();
+  }
+
+  async function loadDocuments() {
+    try {
+      const docs = await api("/documents");
+      renderDocuments(docs);
+      const empty = docs.length === 0;
+      if (!empty && thread.querySelector(".welcome")) {
+        hideWelcome();
+        const h = document.createElement("section");
+        h.className = "welcome";
+        h.innerHTML = '<span class="welcome-badge">LOCAL · PRIVATE · GROUNDED</span>' +
+          '<h2>问点什么？</h2><p>从资料架上的 ' + docs.length +
+          " 份资料里找答案，每条回答都会标出依据。</p>";
+        thread.appendChild(h);
+      }
+    } catch (err) {
+      renderDocuments([]);
+      $("#doc-count").textContent = "读取失败";
+    }
+  }
+
+  function setCheck(id, ok) {
+    const el = $(id);
+    if (el) el.className = ok ? "ok" : "off";
+  }
+
+  async function loadHealth() {
+    const dot = $("#status-dot");
+    const text = $("#status-text");
+    const pill = $("#status-pill");
+    try {
+      const h = await api("/health");
+      const llmOk = h.llm_configured;
+      dot.className = "dot " + (llmOk ? "ok" : "off");
+      pill.className = "status" + (llmOk ? "" : " warn");
+      text.textContent = llmOk ? "已就绪" : "模型未配置";
+      text.title = llmOk ? "提问时会把检索到的片段发给配置的大模型"
+        : "点击右侧「配置大模型」填写服务地址与模型名称";
+      $("#chunk-count").textContent = h.chunks ? "已索引 " + h.chunks + " 段" : "索引为空";
+      if (h.bm25_ready === false) {
+        $("#chunk-count").textContent += " · 关键词索引未就绪";
+      }
+      $("#stat-docs").textContent = h.documents;
+      $("#stat-chunks").textContent = h.chunks;
+      $("#stat-backend").textContent = h.vector_backend === "http" ? "HTTP" : "本地";
+      setCheck("#check-embed", !!h.embedder_loaded);
+      setCheck("#check-rerank", !!h.reranker_available);
+      const embedName = $("#check-embed-name");
+      const rerankName = $("#check-rerank-name");
+      embedName.textContent = h.embedding_model || "—";
+      embedName.title = h.embedding_model || "";
+      rerankName.textContent = h.reranker_model || "—";
+      rerankName.title = h.reranker_model || "";
+      setCheck("#check-bm25", !!h.bm25_ready);
+      setCheck("#check-llm", !!llmOk);
+      if (!llmConfig && h.llm_model) {
+        $("#stat-model").textContent = h.llm_model;
+        $("#stat-model").title = h.llm_model;
+        $("#model-config-name").textContent = h.llm_model;
+      }
+    } catch (err) {
+      dot.className = "dot off";
+      pill.className = "status warn";
+      text.textContent = "服务不可用";
+      $("#chunk-count").textContent = "";
+      setCheck("#check-embed", false);
+      setCheck("#check-rerank", false);
+      setCheck("#check-bm25", false);
+      setCheck("#check-llm", false);
+    }
+  }
+
+  async function uploadOne(file) {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch("/api/documents/upload", { method: "POST", body: form });
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* 非 JSON 响应 */ }
+    if (!res.ok) {
+      const detail = typeof data.detail === "string" ? data.detail : "上传失败（" + res.status + "）";
+      throw new Error(detail);
+    }
+    return data;
+  }
+
+  function openFilePicker() {
+    if (!busy) fileInput.click();
+  }
+
+  uploadBtn.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openFilePicker();
+    }
+  });
+
+  function setUploadProgress(done, total) {
+    if (!uploadProgress || !uploadProgressBar) return;
+    if (!total) {
+      uploadProgress.hidden = true;
+      uploadProgressBar.style.width = "0%";
+      return;
+    }
+    uploadProgress.hidden = false;
+    const percent = Math.max(0, Math.min(100, Math.round((done / total) * 100)));
+    uploadProgressBar.style.width = percent + "%";
+  }
+
+  async function uploadFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length || busy) return;
+
+    setBusy(true);
+    ingestNote.className = "ingest-note";
+    setUploadProgress(0, files.length);
+    const errors = [];
+    const problems = [];
+    const skipMessages = [];
+    let uploaded = 0;
+    let failed = 0;
+    let chunks = 0;
+    let skipped = 0;
+
+    try {
+      for (let i = 0; i < files.length; i++) {
+        ingestNote.textContent = "正在处理 " + (i + 1) + "/" + files.length + "：" + files[i].name;
+        try {
+          const data = await uploadOne(files[i]);
+          if (data.duplicate) {
+            skipped += 1;
+            const message = data.message || "内容与已有资料相同，已跳过";
+            skipMessages.push(message);
+            continue;
+          }
+          const ingest = data.ingest || {};
+          const details = ingest.details || [];
+          const ok = Number(ingest.files) > 0 && Number(ingest.chunks) > 0;
+          if (ok) {
+            uploaded += 1;
+            chunks += Number(ingest.chunks) || 0;
+          } else {
+            failed += 1;
+            console.warn("资料未入库", files[i].name, details);
+          }
+          details.forEach((line) => {
+            if (line.indexOf("跳过（未变化）") === 0) skipped += 1;
+            else if (line.indexOf("失败") === 0 || line.indexOf("跳过") === 0) problems.push(line);
+          });
+        } catch (err) {
+          failed += 1;
+          errors.push(files[i].name + "：" + err.message);
+          console.error("资料上传失败", files[i].name, err);
+        } finally {
+          setUploadProgress(i + 1, files.length);
+        }
+      }
+
+      const skipText = skipMessages.length
+        ? " " + skipMessages.slice(0, 3).join("；") + (skipMessages.length > 3 ? " 等" : "")
+        : "";
+      if (failed) {
+        const reasons = errors.concat(problems).slice(0, 3).join("；");
+        ingestNote.className = "ingest-note error";
+        ingestNote.textContent = "上传完成：成功 " + uploaded + " 份，失败 " + failed + " 份。" +
+          (reasons ? " " + reasons : "") + skipText;
+        addNotice("有 " + failed + " 份资料没有入库。" + (reasons ? " " + reasons : ""));
+      } else {
+        ingestNote.textContent = "已上传 " + uploaded + " 份资料，新增 " + chunks + " 个片段。" +
+          (skipped
+            ? " 跳过 " + skipped + " 份（内容未变化或与已有资料重复）。" + skipText
+            : "");
+      }
+
+      await Promise.all([loadDocuments(), loadHealth()]);
+    } finally {
+      setBusy(false);
+      input.focus();
+      setTimeout(() => setUploadProgress(0, 0), 700);
+    }
+  }
+
+  fileInput.addEventListener("change", () => {
+    const files = Array.from(fileInput.files || []);
+    fileInput.value = "";
+    uploadFiles(files);
+  });
+
+  // 全窗口拖拽上传：复用同一上传队列
+  let dragDepth = 0;
+
+  function dragHasFiles(event) {
+    const dt = event.dataTransfer;
+    if (!dt) return false;
+    if (dt.types) {
+      for (let i = 0; i < dt.types.length; i++) {
+        if (dt.types[i] === "Files") return true;
+      }
+    }
+    return false;
+  }
+
+  window.addEventListener("dragenter", (event) => {
+    if (!dragHasFiles(event)) return;
+    event.preventDefault();
+    dragDepth += 1;
+    if (dropOverlay) dropOverlay.hidden = false;
+  });
+
+  window.addEventListener("dragover", (event) => {
+    if (!dragHasFiles(event)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  });
+
+  window.addEventListener("dragleave", (event) => {
+    if (!dragDepth) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth && dropOverlay) dropOverlay.hidden = true;
+  });
+
+  window.addEventListener("drop", (event) => {
+    if (!dragHasFiles(event)) return;
+    event.preventDefault();
+    dragDepth = 0;
+    if (dropOverlay) dropOverlay.hidden = true;
+    const files = Array.from((event.dataTransfer && event.dataTransfer.files) || []);
+    if (files.length) uploadFiles(files);
+  });
+
+  docList.addEventListener("click", async (event) => {
+    const del = event.target.closest(".doc-del");
+    if (del) {
+      event.stopPropagation();
+      const source = del.getAttribute("data-source");
+      if (source) await deleteDocument(source);
+      return;
+    }
+    const item = event.target.closest(".doc");
+    if (!item || busy) return;
+    const source = item.getAttribute("data-source");
+    if (source) openDocPreview(source);
+  });
+
+  reindexBtn.addEventListener("click", async () => {
+    if (busy) return;
+    setBusy(true);
+    reindexBtn.textContent = "索引中…";
+    ingestNote.className = "ingest-note";
+    ingestNote.textContent = "正在切分、向量化并写入本地索引，第一次会慢一些。";
+    try {
+      const result = await api("/ingest", {
+        method: "POST",
+        body: JSON.stringify({ rebuild: true }),
+      });
+      ingestNote.textContent = "完成：" + result.files + " 份资料，" +
+        result.chunks + " 个片段" + (result.skipped ? "，跳过 " + result.skipped + " 份" : "") +
+        "，用时 " + Math.round(result.took_ms) + " ms。";
+      const failed = (result.details || []).filter((d) => d.indexOf("失败") === 0 || d.indexOf("跳过") === 0);
+      if (failed.length) {
+        ingestNote.className = "ingest-note error";
+        ingestNote.textContent += " " + failed.join("；");
+      }
+      await Promise.all([loadDocuments(), loadHealth()]);
+    } catch (err) {
+      ingestNote.className = "ingest-note error";
+      ingestNote.textContent = err.message || "重建索引失败。";
+    } finally {
+      setBusy(false);
+      reindexBtn.textContent = "重建索引";
+    }
+  });
+
+  // ---------- 大模型配置 ----------
+  const PRESETS = {
+    siliconflow: { base: "https://api.siliconflow.cn/v1", model: "deepseek-ai/DeepSeek-V3" },
+    openai: { base: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+    deepseek: { base: "https://api.deepseek.com/v1", model: "deepseek-chat" },
+    ollama: {
+      base: "http://host.docker.internal:11434/v1",
+      model: "qwen2.5:7b",
+      note: "容器内用 host.docker.internal；本机原生运行请改成 http://127.0.0.1:11434/v1",
+    },
+  };
+
+  function setTestResult(message, kind) {
+    testResult.textContent = message;
+    testResult.className = kind || "";
+  }
+
+  function renderModelCard(data) {
+    const name = data.model || "未配置";
+    $("#stat-model").textContent = name;
+    $("#stat-model").title = name;
+    $("#model-config-name").textContent = name;
+    $("#model-config-url").textContent = data.base_url || "尚未填写服务地址";
+    $("#model-source").textContent = data.source === "file"
+      ? "已保存"
+      : (data.configured ? "来自 .env" : "未配置");
+    setCheck("#check-llm", !!data.configured);
+  }
+
+  async function loadLLMSettings() {
+    try {
+      const data = await api("/settings/llm");
+      llmConfig = data;
+      renderModelCard(data);
+    } catch (err) {
+      $("#model-source").textContent = "读取失败";
+    }
+  }
+
+  function fillLlmForm(data) {
+    setBaseUrl.value = data.base_url || "";
+    setModel.value = data.model || "";
+    setApiKey.value = "";
+    setApiKey.type = "password";
+    $("#toggle-key").textContent = "显示";
+    clearKey = false;
+    setApiKey.placeholder = data.api_key_set
+      ? "已保存 " + data.api_key_preview + "，留空不修改"
+      : "留空可用于 Ollama 等本地服务";
+    keyHint.textContent = data.api_key_set
+      ? "已保存 " + data.api_key_preview + "；留空沿用，点「清除」可删除"
+      : "未保存 Key（Ollama 等本地服务可留空）";
+    setTemperature.value = data.temperature;
+    $("#temperature-value").textContent = Number(data.temperature).toFixed(1);
+    setMaxTokens.value = data.max_tokens;
+    setTimeoutValue.value = data.timeout;
+    setRetries.value = data.max_retries;
+    closeModelMenu();
+    modelHint.textContent = modelOptions.length
+      ? "共 " + modelOptions.length + " 个模型，点输入框选择"
+      : "拉取后可从列表选择，也可以直接输入";
+  }
+
+  async function loadApiKey() {
+    if (clearKey) return;
+    try {
+      const data = await api("/settings/llm/key");
+      if (!data.api_key) {
+        keyHint.textContent = "当前没有保存 Key（Ollama 等本地服务可留空）";
+        return;
+      }
+      setApiKey.value = data.api_key;
+      setApiKey.type = "password";
+      $("#toggle-key").textContent = "显示";
+      setApiKey.placeholder = "";
+      keyHint.textContent = "当前 Key 已填入，可直接修改；点「显示」查看完整内容";
+    } catch (err) {
+      keyHint.textContent = "读取当前 Key 失败：" + (err.message || "未知错误");
+    }
+  }
+
+  async function openSettings() {
+    try {
+      const data = await api("/settings/llm");
+      llmConfig = data;
+      renderModelCard(data);
+      fillLlmForm(data);
+      await loadApiKey();
+      setTestResult("尚未测试", "");
+      settingsModal.hidden = false;
+      document.body.classList.add("modal-open");
+      setTimeout(() => setBaseUrl.focus(), 60);
+    } catch (err) {
+      addNotice(err.message || "读取模型配置失败。");
+    }
+  }
+
+  function closeSettings() {
+    if (settingsBusy) return;
+    closeModelMenu();
+    settingsModal.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+
+  function collectLlmForm() {
+    const payload = {
+      base_url: setBaseUrl.value.trim(),
+      model: setModel.value.trim(),
+      temperature: Number(setTemperature.value),
+      max_tokens: Number(setMaxTokens.value),
+      timeout: Number(setTimeoutValue.value),
+      max_retries: Number(setRetries.value),
+    };
+    if (!payload.base_url || !payload.model) {
+      setTestResult("请先填写服务地址和模型名称", "err");
+      return null;
+    }
+    if (!Number.isFinite(payload.temperature) || !Number.isFinite(payload.max_tokens)
+        || !Number.isFinite(payload.timeout) || !Number.isFinite(payload.max_retries)
+        || payload.max_tokens < 1 || payload.timeout < 1 || payload.max_retries < 0) {
+      setTestResult("数值配置不合法", "err");
+      return null;
+    }
+    if (clearKey) payload.api_key = "";
+    else if (setApiKey.value.trim()) payload.api_key = setApiKey.value.trim();
+    return payload;
+  }
+
+  function setSettingsBusy(value) {
+    settingsBusy = value;
+    $("#settings-save").disabled = value;
+    $("#test-llm").disabled = value;
+    $("#fetch-models").disabled = value;
+  }
+
+  async function saveLlmSettings(event) {
+    event.preventDefault();
+    if (settingsBusy) return;
+    const payload = collectLlmForm();
+    if (!payload) return;
+
+    const btn = $("#settings-save");
+    setSettingsBusy(true);
+    btn.textContent = "保存中…";
+    try {
+      const data = await api("/settings/llm", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+      llmConfig = data;
+      renderModelCard(data);
+      fillLlmForm(data);
+      closeModelMenu();
+      settingsModal.hidden = true;
+      document.body.classList.remove("modal-open");
+      await loadHealth();
+    } catch (err) {
+      setTestResult(err.message || "保存失败", "err");
+    } finally {
+      setSettingsBusy(false);
+      btn.textContent = "保存并应用";
+    }
+  }
+
+  async function testLlm() {
+    if (settingsBusy) return;
+    const payload = collectLlmForm();
+    if (!payload) return;
+
+    setSettingsBusy(true);
+    setTestResult("正在连接…", "");
+    try {
+      const data = await api("/settings/llm/test", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      setTestResult("连接成功 · " + Math.round(data.latency_ms) + "ms · " + data.model, "ok");
+    } catch (err) {
+      setTestResult(err.message || "连接失败", "err");
+    } finally {
+      setSettingsBusy(false);
+    }
+  }
+
+  function closeModelMenu() {
+    modelMenu.hidden = true;
+    setModel.setAttribute("aria-expanded", "false");
+    modelActive = -1;
+  }
+
+  function renderModelMenu(filter) {
+    const keyword = String(filter || "").trim().toLowerCase();
+    const list = keyword
+      ? modelOptions.filter((name) => name.toLowerCase().includes(keyword))
+      : modelOptions;
+    modelActive = -1;
+    if (!list.length) {
+      modelMenu.innerHTML = '<div class="model-empty">' +
+        (modelOptions.length ? "没有匹配的模型" : "先点「拉取」获取模型列表") + "</div>";
+      return;
+    }
+    modelMenu.innerHTML = list.slice(0, 300).map((name) =>
+      '<button type="button" class="model-option" role="option" data-model="' +
+        esc(name) + '">' + esc(name) + "</button>"
+    ).join("");
+  }
+
+  function openModelMenu() {
+    if (!modelOptions.length) {
+      modelHint.textContent = "先点「拉取」获取模型列表，或直接输入";
+      return;
+    }
+    renderModelMenu("");
+
+    const rect = setModel.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    const openAbove = spaceBelow < 200 && spaceAbove > spaceBelow;
+    const available = Math.max(120, (openAbove ? spaceAbove : spaceBelow) - 12);
+    modelMenu.style.maxHeight = Math.min(210, available) + "px";
+    modelMenu.style.width = rect.width + "px";
+    modelMenu.style.left = Math.max(8, rect.left) + "px";
+    if (openAbove) {
+      modelMenu.style.top = "auto";
+      modelMenu.style.bottom = (window.innerHeight - rect.top + 4) + "px";
+    } else {
+      modelMenu.style.bottom = "auto";
+      modelMenu.style.top = (rect.bottom + 4) + "px";
+    }
+
+    modelMenu.hidden = false;
+    setModel.setAttribute("aria-expanded", "true");
+  }
+
+  function highlightModel(index, items) {
+    items.forEach((item) => item.classList.remove("active"));
+    if (index < 0 || index >= items.length) return;
+    modelActive = index;
+    items[index].classList.add("active");
+    items[index].scrollIntoView({ block: "nearest" });
+  }
+
+  function chooseModel(name) {
+    setModel.value = name;
+    closeModelMenu();
+    modelHint.textContent = "已选择模型，保存后生效";
+    setModel.focus();
+  }
+
+  async function fetchModels() {
+    if (settingsBusy) return;
+    const baseUrl = setBaseUrl.value.trim();
+    if (!baseUrl) {
+      setTestResult("请先填写服务地址", "err");
+      return;
+    }
+
+    const payload = {
+      base_url: baseUrl,
+      timeout: Number(setTimeoutValue.value) || 20,
+    };
+    if (clearKey) payload.api_key = "";
+    else if (setApiKey.value.trim()) payload.api_key = setApiKey.value.trim();
+
+    setSettingsBusy(true);
+    setTestResult("正在拉取模型列表…", "");
+    try {
+      const data = await api("/settings/llm/models", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      const models = data.models || [];
+      modelOptions = models;
+      if (models.length) {
+        openModelMenu();
+        modelHint.textContent = "共 " + models.length + " 个模型，点列表选择";
+      } else {
+        closeModelMenu();
+        modelHint.textContent = "服务没有返回可用模型，可以直接输入";
+      }
+      setTestResult(
+        models.length
+          ? "拉取到 " + models.length + " 个模型，点模型输入框选择"
+          : "服务没有返回可用模型",
+        models.length ? "ok" : "err"
+      );
+    } catch (err) {
+      setTestResult(err.message || "拉取失败，可手动填写模型名", "err");
+    } finally {
+      setSettingsBusy(false);
+    }
+  }
+
+  function applyPreset(name, button) {
+    const preset = PRESETS[name];
+    if (!preset) return;
+    setBaseUrl.value = preset.base;
+    setModel.value = preset.model;
+    modelOptions = [];
+    closeModelMenu();
+    modelHint.textContent = "点「拉取」获取该服务的模型列表";
+    setTestResult(preset.note || "已填充 " + button.textContent + " 的默认配置", "");
+  }
+
+  function setLatency(ms) {
+    const el = $("#latency-value");
+    if (!el) return;
+    if (ms === null || ms === undefined || !Number.isFinite(Number(ms))) {
+      el.textContent = "—";
+      return;
+    }
+    el.textContent = String(Math.round(Number(ms)));
+  }
+
+  async function resetLlmSettings() {
+    if (settingsBusy) return;
+    const confirmed = await askConfirm({
+      kicker: "RESET SETTINGS",
+      title: "恢复 .env 中的模型配置？",
+      message: "页面保存的大模型配置会被删除，并立即回到 .env 中的设置。",
+      okText: "确认恢复",
+      docTitle: (llmConfig && llmConfig.model) || "大模型配置",
+      docMeta: (llmConfig && llmConfig.base_url) || "页面保存的地址、模型、Key 与参数",
+    });
+    if (!confirmed || settingsBusy) return;
+
+    setSettingsBusy(true);
+    try {
+      const data = await api("/settings/llm/reset", { method: "POST" });
+      llmConfig = data;
+      renderModelCard(data);
+      fillLlmForm(data);
+      await loadApiKey();
+      setTestResult("已恢复 .env 配置", "ok");
+      await loadHealth();
+    } catch (err) {
+      setTestResult(err.message || "恢复失败", "err");
+    } finally {
+      setSettingsBusy(false);
+    }
+  }
+
+  function renderSourceSummary(citations) {
+    const box = $("#source-summary");
+    const count = $("#source-count");
+    if (!box || !count) return;
+    const items = Array.isArray(citations) ? citations : [];
+    if (!items.length) {
+      box.innerHTML = '<p class="muted">回答后显示引用来源</p>';
+      count.textContent = "0 条";
+      return;
+    }
+    box.innerHTML = items.slice(0, 3).map((hit, i) =>
+      '<div class="summary-item"><b>' + (i + 1) + "</b><span>" +
+        esc(hit.title || hit.source || "未命名文档") + "</span></div>"
+    ).join("");
+    count.textContent = items.length + " 条";
+  }
+
+  $("#settings-btn").addEventListener("click", openSettings);
+  $("#open-settings-btn").addEventListener("click", openSettings);
+  $("#rail-user").addEventListener("click", openSettings);
+  $("#settings-close").addEventListener("click", closeSettings);
+  $("#settings-cancel").addEventListener("click", closeSettings);
+  $("#settings-reset").addEventListener("click", resetLlmSettings);
+  settingsModal.querySelector("[data-close-settings]").addEventListener("click", closeSettings);
+  settingsForm.addEventListener("submit", saveLlmSettings);
+  $("#test-llm").addEventListener("click", testLlm);
+  $("#fetch-models").addEventListener("click", fetchModels);
+  $("#toggle-key").addEventListener("click", async () => {
+    if (setApiKey.type === "password" && !setApiKey.value && !clearKey) {
+      await loadApiKey();
+    }
+    const show = setApiKey.type === "password";
+    setApiKey.type = show ? "text" : "password";
+    $("#toggle-key").textContent = show ? "隐藏" : "显示";
+  });
+  $("#clear-key").addEventListener("click", () => {
+    clearKey = true;
+    setApiKey.value = "";
+    keyHint.textContent = "保存后将清除已保存的 Key";
+  });
+  setTemperature.addEventListener("input", () => {
+    $("#temperature-value").textContent = Number(setTemperature.value).toFixed(1);
+  });
+  setModel.addEventListener("focus", openModelMenu);
+  setModel.addEventListener("click", openModelMenu);
+  setModel.addEventListener("input", () => {
+    if (!modelOptions.length) return;
+    modelMenu.hidden = false;
+    setModel.setAttribute("aria-expanded", "true");
+    renderModelMenu(setModel.value);
+  });
+  setModel.addEventListener("keydown", (event) => {
+    if (modelMenu.hidden) {
+      if (event.key === "ArrowDown" && modelOptions.length) {
+        event.preventDefault();
+        openModelMenu();
+      }
+      return;
+    }
+    const items = Array.from(modelMenu.querySelectorAll(".model-option"));
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      highlightModel(Math.min(modelActive + 1, items.length - 1), items);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      highlightModel(Math.max(modelActive - 1, 0), items);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const target = items[modelActive >= 0 ? modelActive : 0];
+      if (target) chooseModel(target.getAttribute("data-model"));
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeModelMenu();
+    }
+  });
+  modelMenu.addEventListener("click", (event) => {
+    const option = event.target.closest(".model-option");
+    if (!option) return;
+    chooseModel(option.getAttribute("data-model"));
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".model-row") && !event.target.closest("#model-menu")) {
+      closeModelMenu();
+    }
+  });
+  document.addEventListener("focusin", (event) => {
+    if (!event.target.closest(".model-row") && !event.target.closest("#model-menu")) {
+      closeModelMenu();
+    }
+  });
+  window.addEventListener("resize", closeModelMenu);
+  settingsModal.querySelector(".modal-card").addEventListener("scroll", closeModelMenu);
+  document.querySelectorAll("[data-preset]").forEach((button) => {
+    button.addEventListener("click", () => applyPreset(button.getAttribute("data-preset"), button));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!confirmModal.hidden) {
+      closeConfirm(false);
+      return;
+    }
+    if (!correctionModal.hidden) {
+      closeCorrection();
+      return;
+    }
+    if (!noteModal.hidden) {
+      closeNoteModal();
+      return;
+    }
+    if (!settingsModal.hidden) {
+      closeSettings();
+      return;
+    }
+    if (!docModal.hidden) {
+      closeDocPreview();
+      return;
+    }
+    if (!shelfModal.hidden) {
+      closeShelf();
+      return;
+    }
+    if (sidePanel) setSidePanel("");
+  });
+  // 窄屏下侧栏是浮层：点对话区域（主内容区）时自动收起
+  $(".main").addEventListener("click", () => {
+    if (isNarrowLayout() && sidePanel) setSidePanel("");
+  });
+  $("#rail-chat").addEventListener("click", () => {
+    setSidePanel("");
+    input.focus();
+  });
+  $("#rail-docs").addEventListener("click", () => toggleSidePanel("docs"));
+  $("#rail-history").addEventListener("click", () => toggleSidePanel("history"));
+  railPending.addEventListener("click", () => toggleSidePanel("pending"));
+
+  $("#shelf-close").addEventListener("click", closeShelf);
+  shelfModal.querySelector("[data-close-shelf]").addEventListener("click", closeShelf);
+  $("#shelf-upload").addEventListener("click", () => setTimeout(closeShelf, 0));
+  $("#shelf-upload").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      closeShelf();
+      openFilePicker();
+    }
+  });
+  $("#shelf-reindex").addEventListener("click", () => {
+    closeShelf();
+    reindexBtn.click();
+  });
+  shelfList.addEventListener("click", (event) => {
+    const item = event.target.closest(".shelf-item");
+    if (!item) return;
+    const source = item.getAttribute("data-source");
+    if (source) openDocPreview(source);
+  });
+  $("#doc-close").addEventListener("click", closeDocPreview);
+  $("#doc-done").addEventListener("click", closeDocPreview);
+  docModal.querySelector("[data-close-doc]").addEventListener("click", closeDocPreview);
+  $("#doc-ask").addEventListener("click", () => {
+    const source = previewSource;
+    if (!source) return;
+    closeDocPreview();
+    setScopeDoc(source);
+    input.focus();
+    showToast("已限定只在这篇资料里提问");
+  });
+  $("#correction-close").addEventListener("click", closeCorrection);
+  $("#correction-cancel").addEventListener("click", closeCorrection);
+  correctionModal.querySelector("[data-close-correction]").addEventListener("click", closeCorrection);
+  correctionSave.addEventListener("click", saveCorrection);
+  $("#note-close").addEventListener("click", closeNoteModal);
+  $("#note-cancel").addEventListener("click", closeNoteModal);
+  noteModal.querySelector("[data-close-note]").addEventListener("click", closeNoteModal);
+  noteSave.addEventListener("click", saveNote);
+  noteTitleInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      saveNote();
+    }
+  });
+  $("#confirm-cancel").addEventListener("click", () => closeConfirm(false));
+  $("#confirm-close").addEventListener("click", () => closeConfirm(false));
+  confirmModal.querySelector("[data-confirm-cancel]").addEventListener("click", () => closeConfirm(false));
+  $("#confirm-ok").addEventListener("click", () => closeConfirm(true));
+  $("#doc-delete").addEventListener("click", () => {
+    if (previewSource) deleteDocument(previewSource);
+  });
+  docModuleSave.addEventListener("click", saveDocModule);
+  docModuleSelect.addEventListener("change", () => {
+    if (docModuleSelect.value !== "__new__") return;
+    const name = prompt("输入新模块名称（最多 40 个字符）");
+    const clean = (name || "").trim().slice(0, 40);
+    if (!clean) {
+      docModuleSelect.value = "__auto__";
+      return;
+    }
+    if (!Array.from(docModuleSelect.options).some((opt) => opt.value === clean)) {
+      const option = document.createElement("option");
+      option.value = clean;
+      option.textContent = clean;
+      docModuleSelect.insertBefore(option, docModuleSelect.querySelector('option[value="__new__"]'));
+    }
+    docModuleSelect.value = clean;
+  });
+
+  // ---------- 启动 ----------
+  setSidePanel("");
+  restoreTurns();
+  loadHealth();
+  loadDocuments();
+  loadFeedback();
+  loadLLMSettings();
+  input.focus();
+  if (location.hash === "#settings") openSettings();
+})();
+</script>
+</body>
+</html>

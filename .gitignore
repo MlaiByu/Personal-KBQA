@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+models/
+# 运行时数据（资料、索引、对话历史、反馈、页面配置）只保存在本地
+data/
+.pytest_cache/
+# 本地开发 / 抓图产物
+.screenshots/
+.trae-html-share-packages/
+toolbox/
+.workbuddy/

@@ -1,0 +1,7 @@
+{"question": "白露项目的服务端口是多少？", "sources": ["bailu.md"], "answerable": true}
+{"question": "青禾使用什么数据库保存会话记录？", "sources": ["qinghe.md"], "answerable": true}
+{"question": "云雀的接口层使用什么技术？", "sources": ["yunque.md"], "answerable": true}
+{"question": "哪个项目使用 PostgreSQL？", "sources": ["qinghe.md"], "answerable": true}
+{"question": "白露和青禾的服务端口分别是多少？", "sources": ["bailu.md", "qinghe.md"], "answerable": true}
+{"question": "食堂午饭几点开始？", "sources": [], "answerable": false}
+{"question": "公司的年终晚会在哪里举办？", "sources": [], "answerable": false}

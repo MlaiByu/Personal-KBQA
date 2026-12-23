@@ -1,0 +1,32 @@
+name: personal-kb
+
+services:
+  kb:
+    build: .
+    image: personal-kb:latest
+    container_name: personal-kb
+    env_file:
+      - .env
+    environment:
+      # 模型只从挂载目录读取，禁止运行期联网下载
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    ports:
+      # 容器内监听 0.0.0.0；宿主机默认只绑本机，需要局域网访问再设 KB_HOST=0.0.0.0
+      - "${KB_HOST:-127.0.0.1}:${KB_PORT:-8010}:8000"
+    volumes:
+      # 资料、索引、入库清单；上传的原始文件都在这里，不能留在容器层
+      - ./data:/app/data
+      # 模型只读共享，不复制进镜像
+      - ./models:/app/models:ro
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - /app/.venv/bin/python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
